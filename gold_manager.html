@@ -1,0 +1,2999 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#b8922a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مدیریت طلا">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مدیریت تراکنش‌های طلا</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Vazirmatn", Tahoma, Arial, sans-serif; background: #f5f5f0; color: #1a1a1a; font-size: 14px; }
+  
+  header { background: #b8922a; color: white; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 18px; font-weight: 600; }
+  header span { font-size: 22px; }
+
+  .tabs { display: flex; background: white; border-bottom: 2px solid #e8e0d0; padding: 0 1rem; }
+  .tab { padding: 12px 20px; cursor: pointer; font-size: 14px; color: #666; border-bottom: 3px solid transparent; margin-bottom: -2px; background: none; border-top: none; border-left: none; border-right: none; }
+  .tab.active { color: #b8922a; border-bottom-color: #b8922a; font-weight: 600; }
+  .tab:hover { color: #b8922a; }
+
+  .content { padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .metric { background: white; border-radius: 10px; padding: 1rem 1.25rem; border: 1px solid #e8e0d0; }
+  .metric-label { font-size: 12px; color: #888; margin-bottom: 8px; }
+  .metric-value { font-size: 24px; font-weight: 700; color: #1a1a1a; }
+  .metric-value.gold { color: #b8922a; }
+  .metric-value.green { color: #2e7d32; }
+  .metric-value.orange { color: #e65100; }
+
+  .card { background: white; border-radius: 10px; border: 1px solid #e8e0d0; padding: 1.25rem; margin-bottom: 1rem; }
+  .card-title { font-size: 15px; font-weight: 600; margin-bottom: 1rem; color: #333; padding-bottom: 8px; border-bottom: 1px solid #f0ebe0; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  label { font-size: 12px; color: #666; font-weight: 500; }
+  input, select, textarea {
+    padding: 8px 10px; border: 1px solid #d5c9b0; border-radius: 6px;
+    font-size: 13px; font-family: Tahoma, Arial, sans-serif;
+    background: #fafaf8; color: #1a1a1a; width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #b8922a; background: white; }
+  textarea { min-height: 60px; resize: vertical; }
+
+  .btn { padding: 9px 18px; border-radius: 7px; font-size: 13px; cursor: pointer; font-family: Tahoma, Arial, sans-serif; border: none; font-weight: 600; }
+  .btn-primary { background: #b8922a; color: white; }
+  .btn-primary:hover { background: #9a7820; }
+  .btn-success { background: #2e7d32; color: white; }
+  .btn-danger { background: #c62828; color: white; }
+  .btn-sm { padding: 4px 10px; font-size: 11px; }
+  .btn-outline { background: white; color: #b8922a; border: 1px solid #b8922a; }
+
+  .search-bar { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .search-bar input { flex: 1; }
+  .search-bar select { width: 170px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: right; padding: 10px 12px; color: #666; font-weight: 600; font-size: 12px; background: #fafaf8; border-bottom: 1px solid #e8e0d0; }
+  td { padding: 10px 12px; border-bottom: 1px solid #f0ebe0; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fdf9f2; }
+
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-creditor { background: #e3f2fd; color: #1565c0; }
+  .badge-debtor { background: #fff3e0; color: #e65100; }
+  .badge-both { background: #e8f5e9; color: #2e7d32; }
+  .badge-pending { background: #fff8e1; color: #f57f17; }
+  .badge-confirmed { background: #e8f5e9; color: #2e7d32; }
+  .badge-rejected { background: #ffebee; color: #c62828; }
+  .badge-danger { background: #fff3e0; color: #e65100; border: 1px solid #e65100; }
+
+  .empty { text-align: center; padding: 2.5rem; color: #aaa; font-size: 14px; }
+  .empty-icon { font-size: 40px; margin-bottom: 8px; }
+
+  .upload-area { border: 2px dashed #d5c9b0; border-radius: 8px; padding: 16px; text-align: center; cursor: pointer; font-size: 13px; color: #888; transition: all 0.2s; }
+  .upload-area:hover { border-color: #b8922a; background: #fdf9f2; color: #b8922a; }
+
+  .receipt-thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; border: 1px solid #e8e0d0; cursor: pointer; }
+  .no-receipt { width: 40px; height: 40px; border-radius: 6px; background: #f5f5f0; border: 1px dashed #ccc; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: white; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .modal-title { font-size: 16px; font-weight: 600; }
+  .modal img { width: 100%; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #e8e0d0; }
+  .modal-info { font-size: 13px; line-height: 2; color: #444; }
+  .modal-info strong { color: #1a1a1a; }
+
+  .balance-positive { color: #2e7d32; font-weight: 600; }
+  .balance-negative { color: #c62828; font-weight: 600; }
+
+
+  .tl-line { position:relative; padding-right:36px; }
+  .tl-line::before { content:''; position:absolute; right:13px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom,#b8922a,#e8d8a0); }
+  .tl-item { position:relative; margin-bottom:1.25rem; }
+  .tl-dot { position:absolute; right:-36px; top:4px; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; border:2px solid white; box-shadow:0 0 0 2px #b8922a; }
+  .tl-dot.sent { background:#fff3e0; box-shadow:0 0 0 2px #e65100; }
+  .tl-dot.received { background:#e8f5e9; box-shadow:0 0 0 2px #2e7d32; }
+  .tl-dot.pending { background:#fff8e1; box-shadow:0 0 0 2px #f57f17; }
+  .tl-dot.rejected { background:#ffebee; box-shadow:0 0 0 2px #c62828; }
+  .tl-card { background:#fafaf8; border:1px solid #e8e0d0; border-radius:10px; padding:10px 14px; transition:box-shadow 0.15s; }
+  .tl-card:hover { box-shadow:0 2px 8px rgba(184,146,42,0.15); }
+  .tl-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; }
+  .tl-title { font-size:13px; font-weight:600; color:#1a1a1a; }
+  .tl-date { font-size:11px; color:#aaa; }
+  .tl-amount { font-size:16px; font-weight:700; margin-bottom:4px; }
+  .tl-amount.out { color:#c62828; }
+  .tl-amount.in { color:#2e7d32; }
+  .tl-meta { font-size:11px; color:#888; display:flex; gap:8px; flex-wrap:wrap; }
+  .tl-receipt-thumb { width:32px; height:32px; border-radius:4px; object-fit:cover; border:1px solid #e8e0d0; cursor:pointer; vertical-align:middle; }
+  .tl-empty { text-align:center; padding:2rem; color:#bbb; font-size:14px; }
+  .summary-box { background:#fafaf8; border:1px solid #e8e0d0; border-radius:8px; padding:10px 12px; text-align:center; }
+  .summary-box .val { font-size:17px; font-weight:700; margin-top:4px; }
+  .summary-box .lbl { font-size:11px; color:#888; }
+
+  .sp-row { display:grid; gap:8px; align-items:center; margin-bottom:8px; padding:10px 12px; background:#fafaf8; border:1px solid #e8e0d0; border-radius:8px; }
+  .sp-row-1 { grid-template-columns: 1.8fr 1.8fr 1.2fr auto; align-items: end; }
+  .sp-row-2 { grid-template-columns: 2fr 2fr 1fr; }
+  .sp-row label { font-size:11px; color:#888; margin-bottom:2px; }
+  .sp-row select, .sp-row input { font-size:13px; }
+  .sp-remove { background:#ffebee; color:#c62828; border:none; border-radius:6px; padding:4px 10px; cursor:pointer; font-size:16px; line-height:1; }
+  .sp-remove:hover { background:#ffcdd2; }
+
+  .fu-acc-card { border-radius:12px; padding:14px 16px; margin-bottom:14px; border:2px solid #e8e0d0; }
+  .fu-acc-card.complete { background:#e8f5e9; border-color:#2e7d32; }
+  .fu-acc-card.overpaid { background:#e3f2fd; border-color:#1565c0; }
+  .fu-acc-card.partial { background:#fff8e1; border-color:#f57f17; }
+  .fu-acc-card.empty { background:#ffebee; border-color:#c62828; }
+  .fu-acc-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; flex-wrap:wrap; gap:8px; }
+  .fu-acc-title { font-size:14px; font-weight:700; }
+  .fu-acc-number { font-size:11px; font-family:monospace; color:#888; margin-top:2px; }
+  .fu-progress-bar { height:8px; background:#e8e0d0; border-radius:4px; overflow:hidden; margin:8px 0; }
+  .fu-progress-fill { height:100%; border-radius:4px; transition:width 0.4s; }
+  .fu-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; margin-top:10px; }
+  .fu-stat { background:rgba(255,255,255,0.7); border-radius:8px; padding:8px 10px; text-align:center; }
+  .fu-stat-label { font-size:10px; color:#888; margin-bottom:3px; }
+  .fu-stat-val { font-size:14px; font-weight:700; }
+  .fu-tx-list { margin-top:10px; border-top:1px solid rgba(0,0,0,0.08); padding-top:10px; }
+  .fu-tx-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid rgba(0,0,0,0.05); font-size:12px; flex-wrap:wrap; gap:4px; }
+  .fu-tx-row:last-child { border-bottom:none; }
+  .overpaid-badge { background:#e3f2fd; color:#1565c0; border:1px solid #1565c0; padding:2px 8px; border-radius:20px; font-size:10px; font-weight:700; }
+
+  .tree-acc-box:hover { box-shadow: 0 2px 12px rgba(184,146,42,0.25); }
+  .sync-status { display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:4px 10px; border-radius:20px; }
+  .sync-status.connected { background:#e8f5e9; color:#2e7d32; }
+  .sync-status.disconnected { background:#ffebee; color:#c62828; }
+  .sync-status.syncing { background:#fff8e1; color:#f57f17; }
+  /* ── TABLET ── */
+  @media (max-width: 900px) {
+    .form-row.three { grid-template-columns: 1fr 1fr; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .content { padding: 1rem; }
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 600px) {
+    body { font-size: 13px; }
+    header h1 { font-size: 15px; }
+    header span { font-size: 18px; }
+
+    /* tabs: stay at top, scrollable */
+    .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .tab { white-space: nowrap; padding: 10px 12px; font-size: 12px; }
+
+    /* content */
+    .content { padding: 0.75rem; }
+
+    /* forms */
+    .form-row, .form-row.three { grid-template-columns: 1fr; gap: 8px; }
+
+    /* metrics */
+    .metrics { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric-value { font-size: 18px; }
+
+    /* tables: scroll horizontally */
+    .card { overflow-x: auto; }
+    table { min-width: 600px; }
+    th, td { padding: 7px 8px; font-size: 12px; white-space: nowrap; }
+
+    /* cards */
+    .card { padding: 0.85rem; border-radius: 8px; }
+    .card-title { font-size: 14px; }
+
+    /* modals: full width */
+    .modal { width: 96%; padding: 1rem; max-height: 90vh; }
+
+    /* tree chart */
+    #tree-chart-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    /* alarm bar */
+    #alarm-bar { font-size: 12px; padding: 8px 12px; }
+
+    /* split rows */
+    .sp-row-1, .sp-row-2 { grid-template-columns: 1fr; gap: 6px; }
+
+    /* buttons */
+    .btn { padding: 7px 12px; font-size: 13px; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* followup */
+    .fu-stats { grid-template-columns: 1fr 1fr; }
+
+    /* search bar */
+    .search-bar { flex-wrap: wrap; }
+    .search-bar select { width: 100%; }
+
+    /* sheets bar */
+    #sheets-bar { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (max-width: 380px) {
+    .metrics { grid-template-columns: 1fr; }
+    .tab { padding: 8px 10px; font-size: 11px; }
+  }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <span>🪙</span>
+  <div>
+    <h1>سیستم مدیریت تراکنش‌های طلا</h1>
+    <div style="font-size:12px; opacity:0.85; margin-top:2px">مدیریت حساب‌ها، رسیدها و مشتریان</div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('dashboard')">📊 داشبورد</button>
+  <button class="tab" onclick="switchTab('customers')">👥 مشتریان</button>
+  <button class="tab" onclick="switchTab('accounts')">💳 شماره حساب‌ها</button>
+  <button class="tab" onclick="switchTab('transactions')">🔄 تراکنش‌ها</button>
+  <button class="tab" onclick="switchTab('charts')">📈 نمودارها</button>
+  <button class="tab" onclick="switchTab('split')">✂️ تقسیم</button>
+  <button class="tab" onclick="switchTab('followup')">📬 پیگیری واریزی‌ها</button>
+  <button class="tab" id="tab-btn-overpay" onclick="switchTab('overpay')">💙 اضافه‌واریزی‌ها</button>
+</div>
+
+<div class="content">
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="section active">
+    <div id="demo-banner" style="background:#fdf9f2;border:1.5px dashed #b8922a;border-radius:10px;padding:12px 16px;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:14px;font-weight:600;color:#b8922a;">👋 خوش آمدید!</div>
+        <div style="font-size:12px;color:#888;margin-top:2px;">برای دیدن نمونه واقعی، داده‌های آزمایشی بارگذاری کنید</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="loadDemoData()">🎯 بارگذاری داده نمونه</button>
+        <button class="btn" style="border:1px solid #ddd;font-size:12px;" onclick="document.getElementById('demo-banner').remove()">بعداً</button>
+      </div>
+    </div>
+    <!-- SHEETS SYNC BAR -->
+    <div id="sheets-bar" style="background:white;border:1px solid #e8e0d0;border-radius:10px;padding:12px 16px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:14px;font-weight:600;">🔗 اتصال Google Sheets</span>
+          <span id="sync-status" class="sync-status disconnected">● قطع</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="showSheetsSetup()" style="font-size:12px;">⚙️ تنظیم</button>
+          <button class="btn btn-sm" onclick="syncFromSheets()" style="background:#34a853;color:white;border:none;font-size:12px;" id="btn-load">📥 بارگذاری از Sheets</button>
+          <button class="btn btn-sm" onclick="syncToSheets()" style="background:#1a73e8;color:white;border:none;font-size:12px;" id="btn-save">📤 ذخیره در Sheets</button>
+        </div>
+      </div>
+      <div id="sync-msg" style="font-size:12px;color:#888;margin-top:6px;display:none;"></div>
+    </div>
+
+    <!-- SHEETS SETUP MODAL -->
+    <div id="sheets-setup-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+      <div style="background:white;border-radius:14px;padding:1.5rem;width:90%;max-width:500px;max-height:90vh;overflow-y:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+          <strong style="font-size:16px;">⚙️ تنظیم Google Sheets</strong>
+          <button onclick="document.getElementById('sheets-setup-modal').style.display='none'" style="background:none;border:none;font-size:20px;cursor:pointer;color:#888;">✕</button>
+        </div>
+        <div style="background:#fdf9f2;border:1px solid #e8d8a0;border-radius:8px;padding:12px;margin-bottom:14px;font-size:13px;line-height:1.8;">
+          <strong>مراحل راه‌اندازی:</strong><br>
+          ۱. به <a href="https://script.google.com" target="_blank" style="color:#1a73e8;">script.google.com</a> بروید<br>
+          ۲. «New Project» بزنید و کد فایل <code>google_apps_script.js</code> را paste کنید<br>
+          ۳. SPREADSHEET_ID را با ID شیت خود جایگزین کنید<br>
+          ۴. Deploy → New Deployment → Web App → Anyone → Deploy<br>
+          ۵. لینک دریافتی را اینجا paste کنید
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label>لینک Web App (Script URL)</label>
+          <input id="sheets-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px;">
+        </div>
+        <div class="form-group" style="margin-bottom:14px;">
+          <label>ID فایل Google Sheets</label>
+          <input id="sheets-id" type="text" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms" style="font-size:12px;">
+          <div style="font-size:11px;color:#888;margin-top:4px;">از لینک Sheets: .../spreadsheets/d/<strong>ID_AINJAST</strong>/edit</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="saveSheetsConfig()">✔ ذخیره و تست اتصال</button>
+          <button class="btn" style="border:1px solid #ddd;" onclick="clearSheetsConfig()">🗑 پاک کردن</button>
+        </div>
+      </div>
+    </div>
+
+        <div id="pwa-install-bar" style="display:none;background:#fdf9f2;border:1px solid #b8922a;border-radius:8px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <span style="font-size:13px;color:#b8922a;">📱 این برنامه را روی موبایل نصب کنید!</span>
+      <button id="pwa-install-btn" class="btn btn-primary btn-sm" onclick="installPWA()">نصب برنامه</button>
+      <button onclick="document.getElementById('pwa-install-bar').style.display='none'" style="background:none;border:none;cursor:pointer;color:#888;font-size:16px;">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;justify-content:flex-end;flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" onclick="exportData()" style="font-size:12px;">📤 Export داده‌ها</button>
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('import-file').click()" style="font-size:12px;">📥 Import داده‌ها</button>
+      <input id="import-file" type="file" accept=".json" style="display:none" onchange="importData(this)">
+      <button class="btn btn-outline btn-sm" onclick="clearAllImages()" style="font-size:12px;color:#c62828;">🗑 پاک کردن عکس‌ها</button>
+    </div>
+    <div class="metrics" id="metrics-area"></div>
+    <div class="card">
+      <div class="card-title">آخرین تراکنش‌ها</div>
+      <table>
+        <thead><tr><th>پرداخت‌کننده</th><th>دریافت‌کننده</th><th>مبلغ (ریال)</th><th>وضعیت</th><th>تاریخ</th></tr></thead>
+        <tbody id="recent-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div id="tab-customers" class="section">
+    <div class="card">
+      <div class="card-title">➕ افزودن مشتری جدید</div>
+      <div class="form-row">
+        <div class="form-group"><label>نام و نام خانوادگی *</label><input id="c-name" placeholder="مثال: علی رضایی"></div>
+        <div class="form-group"><label>شماره موبایل</label><input id="c-phone" placeholder="09xxxxxxxxx"></div>
+      </div>
+      <div class="form-row three">
+        <div class="form-group">
+          <label>نوع مشتری</label>
+          <select id="c-type">
+            <option value="طلبکار">طلبکار (از ما طلب دارد)</option>
+            <option value="بدهکار">بدهکار (به ما بدهکار است)</option>
+            <option value="هر دو">هر دو</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>مانده قبلی (ریال)</label>
+          <input id="c-opening" type="text" inputmode="numeric" placeholder="مثال: ۵۰٬۰۰۰٬۰۰۰" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>جهت مانده قبلی</label>
+          <select id="c-opening-dir">
+            <option value="creditor">بستانکار (از ما طلب دارد)</option>
+            <option value="debtor">بدهکار (به ما بدهکار است)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>یادداشت</label>
+        <input id="c-note" placeholder="اختیاری">
+      </div>
+      <button class="btn btn-primary" onclick="addCustomer()">✔ ثبت مشتری</button>
+    </div>
+
+    <div class="search-bar">
+      <input id="search-customer" placeholder="🔍 جستجوی نام یا موبایل..." oninput="renderCustomers()">
+      <select id="filter-ctype" onchange="renderCustomers()">
+        <option value="">همه انواع</option>
+        <option value="طلبکار">طلبکار</option>
+        <option value="بدهکار">بدهکار</option>
+        <option value="هر دو">هر دو</option>
+      </select>
+    </div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <table>
+        <thead><tr><th>نام</th><th>موبایل</th><th>نوع</th><th>مانده قبلی</th><th>موجودی کل</th><th>یادداشت</th><th></th></tr></thead>
+        <tbody id="customers-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ACCOUNTS -->
+  <div id="tab-accounts" class="section">
+    <div class="card">
+      <div class="card-title">➕ ثبت شماره حساب</div>
+      <div class="form-row three">
+        <div class="form-group"><label>مشتری صاحب حساب *</label><select id="a-customer" onchange="onAccountCustomerChange()"><option value="">انتخاب کنید</option></select></div>
+        <div class="form-group"><label>نام صاحب حساب (روی کارت) *</label><input id="a-owner-name" placeholder="مثال: علی رضایی"></div>
+        <div class="form-group"><label>شماره شبا / کارت *</label><input id="a-number" placeholder="IR..."></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>نام بانک</label><input id="a-bank" placeholder="مثال: ملت"></div>
+        <div class="form-group"><label>مبلغ کل حساب (ریال)</label><input id="a-amount" type="text" inputmode="numeric" placeholder="مثال: ۱۰۰٬۰۰۰٬۰۰۰" autocomplete="off"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>عکس کارت بانکی (اختیاری)</label>
+        <div class="upload-area" onclick="document.getElementById('a-card-img').click()">
+          🪪 کلیک کنید تا عکس کارت را آپلود کنید
+          <div id="a-card-label" style="font-size:12px; margin-top:4px; color:#b8922a"></div>
+        </div>
+        <input id="a-card-img" type="file" accept="image/*" style="display:none" onchange="handleCardImgUpload(this)">
+      </div>
+      <button class="btn btn-primary" onclick="addAccount()">✔ ثبت حساب</button>
+    </div>
+    <div class="search-bar">
+      <input id="search-account" placeholder="🔍 جستجوی حساب یا مشتری..." oninput="renderAccounts()">
+    </div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <table>
+        <thead><tr><th>کارت</th><th>مشتری</th><th>شماره حساب</th><th>بانک</th><th>واریز شده توسط</th><th>جمع واریزی</th><th>مبلغ حساب</th><th></th></tr></thead>
+        <tbody id="accounts-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TRANSACTIONS -->
+  <div id="tab-transactions" class="section">
+    <div class="card">
+      <div class="card-title">➕ ثبت تراکنش جدید</div>
+
+      <!-- Step 1: Select payer -->
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>۱. پرداخت‌کننده (بدهکار) *</label>
+        <select id="t-payer" onchange="onPayerChange()" style="font-size:14px;font-weight:600;">
+          <option value="">انتخاب کنید...</option>
+        </select>
+      </div>
+
+      <!-- Step 2: Choose which account to pay (auto-loaded) -->
+      <div id="t-acc-panel" style="display:none;margin-bottom:14px;">
+        <label style="font-size:12px;color:#666;font-weight:500;">۲. شماره حسابی که باید واریز کند *</label>
+        <div id="t-acc-cards" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+      </div>
+
+      <!-- Step 3: Amount + tracking + date -->
+      <div id="t-details-panel" style="display:none;">
+        <div id="t-selected-acc-info" style="padding:10px 14px;background:#fdf9f2;border:1.5px solid #b8922a;border-radius:10px;margin-bottom:14px;font-size:13px;"></div>
+        <div class="form-row three">
+          <div class="form-group">
+            <label>۳. مبلغ واریز (ریال) *</label>
+            <input id="t-amount" type="text" inputmode="numeric" placeholder="مثال: ۵۰۰٬۰۰۰٬۰۰۰" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>شماره پیگیری</label>
+            <input id="t-tracking" type="text" placeholder="مثال: 123456789">
+          </div>
+          <div class="form-group">
+            <label>تاریخ (شمسی)</label>
+            <input id="t-date" type="text" placeholder="1403/06/15">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label>عکس فیش واریزی</label>
+          <div class="upload-area" onclick="document.getElementById('t-receipt').click()">
+            📷 کلیک کنید تا عکس فیش را آپلود کنید
+            <div id="upload-label" style="font-size:12px; margin-top:4px; color:#b8922a"></div>
+          </div>
+          <input id="t-receipt" type="file" accept="image/*" style="display:none" onchange="handleReceiptUpload(this)">
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label>یادداشت</label>
+          <textarea id="t-note" placeholder="هر توضیح اضافه‌ای..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="addTransaction()">✔ ثبت تراکنش</button>
+      </div>
+
+      <!-- hidden fields kept for addTransaction compat -->
+      <input type="hidden" id="t-receiver">
+      <input type="hidden" id="t-account">
+    </div>
+
+    <div class="search-bar">
+      <input id="search-tx" placeholder="🔍 جستجو در تراکنش‌ها..." oninput="renderTransactions()">
+      <select id="filter-status" onchange="renderTransactions()">
+        <option value="">همه وضعیت‌ها</option>
+        <option value="در انتظار">در انتظار</option>
+        <option value="تایید شده">تایید شده</option>
+        <option value="رد شده">رد شده</option>
+      </select>
+    </div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <table>
+        <thead><tr><th>پرداخت‌کننده</th><th>دریافت‌کننده</th><th>حساب مقصد</th><th>مبلغ</th><th>مانده این مشتری</th><th>رسید</th><th>وضعیت</th><th>تاریخ</th><th>یادداشت</th><th></th></tr></thead>
+        <tbody id="tx-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- CHARTS -->
+  <div id="tab-charts" class="section">
+
+    <div class="card">
+      <div class="card-title">🌳 نمودار درختی — تقسیم هر شماره حساب به تفکیک بدهکاران</div>
+      <div style="margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input id="tree-search" type="text" placeholder="🔍 جستجو در نام مشتری، صاحب حساب، بانک..." oninput="renderTreeChart()" style="flex:1;min-width:200px;font-size:13px;">
+        <select id="tree-account-filter" onchange="renderTreeChart()" style="font-size:13px;width:auto;min-width:180px;">
+          <option value="">همه حساب‌ها</option>
+        </select>
+        <select id="tree-status-filter" onchange="renderTreeChart()" style="font-size:13px;width:auto;min-width:150px;">
+          <option value="">همه وضعیت‌ها</option>
+          <option value="incomplete">ناقص / واریز نشده</option>
+          <option value="complete">تکمیل شده</option>
+          <option value="over">اضافه‌واریزی</option>
+        </select>
+      </div>
+      <div id="tree-chart-container" style="overflow-x:auto;"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- IMAGE MODAL -->
+<div class="modal-overlay" id="img-modal" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">رسید پرداخت</span>
+      <button class="btn btn-sm" onclick="closeModal()" style="font-size:18px; background:none; border:none; cursor:pointer;">✕</button>
+    </div>
+    <img id="modal-img" src="" alt="رسید">
+    <div class="modal-info" id="modal-info"></div>
+    <div style="margin-top:1rem; display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" onclick="copyTxInfo()">📋 کپی اطلاعات</button>
+      <button class="btn btn-success btn-sm" onclick="setModalStatus('تایید شده')">✔ تایید</button>
+      <button class="btn btn-danger btn-sm" onclick="setModalStatus('رد شده')">✕ رد</button>
+    </div>
+  </div>
+</div>
+
+  <!-- SPLIT -->
+  <div id="tab-split" class="section">
+
+    <!-- Mode 1: Assign one account to multiple debtors -->
+    <div class="card">
+      <div class="card-title">📤 تقسیم یک شماره حساب بین چند بدهکار</div>
+      <p style="font-size:13px;color:#888;margin-bottom:1rem;">یه شماره حساب طلبکار رو انتخاب کن و مشخص کن هر بدهکار چقدر باید واریز کنه — تراکنش‌ها به‌صورت خودکار ثبت می‌شن.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>شماره حساب مقصد (طلبکار) *</label>
+          <div style="position:relative;">
+            <input id="sp1-account-search" type="text" placeholder="🔍 جستجو با نام، بانک یا شماره..." autocomplete="off"
+              oninput="filterSp1Accounts()" onfocus="showSp1Dropdown()" onblur="setTimeout(hideSp1Dropdown,200)"
+              style="width:100%;padding-left:32px;">
+            <div id="sp1-account-dropdown" style="display:none;position:absolute;top:100%;right:0;left:0;background:white;border:1px solid #d5c9b0;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.12);max-height:220px;overflow-y:auto;z-index:100;margin-top:4px;"></div>
+          </div>
+          <input type="hidden" id="sp1-account">
+        </div>
+        <div class="form-group">
+          <label>تاریخ (شمسی)</label>
+          <input id="sp1-date" type="text" inputmode="numeric" placeholder="1403/06/15" autocomplete="off">
+        </div>
+      </div>
+      <div id="sp1-owner-info" style="display:none;padding:8px 12px;background:#fdf9f2;border-radius:8px;border:1px solid #e8d8a0;font-size:13px;margin-bottom:12px;color:#b8922a;font-weight:600;"></div>
+
+      <div style="font-size:13px;font-weight:600;color:#333;margin-bottom:8px;">مشتریان بدهکار و مبلغ واریز هر کدام:</div>
+      <div id="sp1-debtors-list"></div>
+      <button class="btn btn-outline" style="width:100%;margin-top:8px;margin-bottom:1rem;" onclick="sp1AddRow()">＋ افزودن بدهکار</button>
+
+      <div id="sp1-summary" style="display:none;padding:10px 14px;background:#e8f5e9;border-radius:8px;border:1px solid #a5d6a7;font-size:13px;margin-bottom:12px;"></div>
+      <button class="btn btn-primary" onclick="sp1Submit()">✔ ثبت همه تراکنش‌ها</button>
+    </div>
+
+
+
+  </div>
+
+
+  <!-- FOLLOWUP -->
+  <div id="tab-followup" class="section">
+
+    <div class="card">
+      <div class="card-title">🔍 انتخاب مشتری بدهکار</div>
+      <p style="font-size:13px;color:#888;margin-bottom:12px;">فقط مشتریانی نشان داده می‌شود که شماره حسابی به آن‌ها تخصیص داده شده.</p>
+      <select id="fu-payer" onchange="renderFollowup()" style="font-size:14px;font-weight:600;">
+        <option value="">انتخاب مشتری...</option>
+      </select>
+    </div>
+
+    <div id="fu-body"></div>
+
+  </div>
+
+
+  <!-- OVERPAYMENTS REPORT -->
+  <div id="tab-overpay" class="section">
+    <div class="card" style="background:linear-gradient(135deg,#e3f2fd,#f8fbff);border-color:#1565c0;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+        <span style="font-size:22px;">💙</span>
+        <div>
+          <div style="font-size:15px;font-weight:700;color:#1565c0;">گزارش اضافه‌واریزی‌ها</div>
+          <div style="font-size:12px;color:#888;margin-top:2px;">مبالغی که بیشتر از سهم تخصیص‌یافته واریز شده‌اند</div>
+        </div>
+      </div>
+    </div>
+    <div id="overpay-body"></div>
+  </div>
+
+
+<!-- TIMELINE MODAL -->
+<div class="modal-overlay" id="timeline-modal" onclick="closeTimelineModal(event)">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:640px; width:95%;">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="tl-customer-name">تایم لاین مشتری</div>
+        <div id="tl-customer-meta" style="font-size:12px; color:#888; margin-top:2px;"></div>
+      </div>
+      <button onclick="closeTimelineModal()" style="font-size:20px; background:none; border:none; cursor:pointer; color:#888;">✕</button>
+    </div>
+
+    <div id="tl-summary" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:1.25rem;"></div>
+
+    <div id="tl-body" style="max-height:420px; overflow-y:auto; padding-left:4px;"></div>
+  </div>
+</div>
+
+
+<!-- OPENING BALANCE MODAL -->
+<div class="modal-overlay" id="opening-modal" onclick="closeOpeningModal(event)">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:420px;">
+    <div class="modal-header">
+      <span class="modal-title">💰 ویرایش مانده قبلی</span>
+      <button onclick="closeOpeningModal()" style="font-size:20px;background:none;border:none;cursor:pointer;color:#888;">✕</button>
+    </div>
+    <div id="opening-customer-name" style="font-size:14px;font-weight:600;color:#b8922a;margin-bottom:1rem;padding:8px 12px;background:#fdf9f2;border-radius:8px;border:1px solid #e8d8a0;"></div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>مانده قبلی (ریال)</label>
+      <input id="opening-amount" type="text" inputmode="numeric" placeholder="مثال: ۱۰۰٬۰۰۰٬۰۰۰" autocomplete="off">
+    </div>
+    <div class="form-group" style="margin-bottom:1rem;">
+      <label>جهت مانده</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+        <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid #e8e0d0;border-radius:8px;cursor:pointer;font-size:13px;font-weight:400;" id="lbl-creditor">
+          <input type="radio" name="opening-dir" value="creditor" checked onchange="highlightDir()"> 🟢 بستانکار
+          <span style="font-size:11px;color:#888;display:block;margin-right:auto">(از ما طلب دارد)</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid #e8e0d0;border-radius:8px;cursor:pointer;font-size:13px;font-weight:400;" id="lbl-debtor">
+          <input type="radio" name="opening-dir" value="debtor" onchange="highlightDir()"> 🔴 بدهکار
+          <span style="font-size:11px;color:#888;display:block;margin-right:auto">(به ما بدهکار است)</span>
+        </label>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" style="flex:1" onclick="saveOpeningBalance()">✔ ذخیره مانده</button>
+      <button class="btn" style="border:1px solid #ddd;" onclick="clearOpeningBalance()">🗑 پاک کردن</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- EDIT ACCOUNT MODAL -->
+<div class="modal-overlay" id="edit-acc-modal" onclick="closeEditAccount(event)">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:480px;">
+    <div class="modal-header">
+      <span class="modal-title">✏️ ویرایش شماره حساب</span>
+      <button onclick="closeEditAccount()" style="font-size:20px;background:none;border:none;cursor:pointer;color:#888;">✕</button>
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>صاحب حساب</label>
+      <select id="ea-customer"></select>
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>شماره شبا / کارت *</label>
+      <input id="ea-number" type="text" placeholder="IR...">
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>نام صاحب حساب (روی کارت) *</label>
+      <input id="ea-owner-name" type="text" placeholder="مثال: علی رضایی">
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>نام بانک</label>
+      <input id="ea-bank" type="text" placeholder="مثال: ملت">
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>مبلغ کل حساب (ریال)</label>
+      <input id="ea-amount" type="text" inputmode="numeric" placeholder="مثال: ۱۰۰٬۰۰۰٬۰۰۰" autocomplete="off">
+    </div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label>عکس کارت</label>
+      <div id="ea-card-preview" style="margin-bottom:8px;display:none;">
+        <img id="ea-card-img-preview" src="" style="height:48px;border-radius:6px;border:1px solid #e8e0d0;cursor:pointer;" onclick="document.getElementById('ea-card-upload').click()">
+        <button onclick="clearEditCardImg()" style="background:none;border:none;color:#c62828;cursor:pointer;font-size:12px;margin-right:8px;">✕ حذف عکس</button>
+      </div>
+      <div class="upload-area" id="ea-upload-area" onclick="document.getElementById('ea-card-upload').click()">
+        🪪 کلیک برای آپلود یا تغییر عکس کارت
+        <div id="ea-card-label" style="font-size:12px;margin-top:4px;color:#b8922a;"></div>
+      </div>
+      <input id="ea-card-upload" type="file" accept="image/*" style="display:none" onchange="handleEditCardImg(this)">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" style="flex:1" onclick="saveEditAccount()">✔ ذخیره تغییرات</button>
+      <button class="btn btn-danger" onclick="confirmDeleteAccount()">🗑 حذف حساب</button>
+    </div>
+  </div>
+</div>
+
+<!-- CARD IMAGE MODAL -->
+<div class="modal-overlay" id="card-modal" onclick="closeCardModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span class="modal-title" id="card-modal-title">عکس کارت</span>
+      <button class="btn btn-sm" onclick="closeCardModal()" style="font-size:18px; background:none; border:none; cursor:pointer;">✕</button>
+    </div>
+    <img id="card-modal-img" src="" alt="کارت بانکی" style="width:100%; border-radius:8px; border:1px solid #e8e0d0;">
+  </div>
+</div>
+
+<script>
+let customers = JSON.parse(localStorage.getItem('gold_customers') || '[]');
+let accounts = JSON.parse(localStorage.getItem('gold_accounts') || '[]');
+let transactions = JSON.parse(localStorage.getItem('gold_transactions') || '[]');
+let assignments = JSON.parse(localStorage.getItem('gold_assignments') || '[]');
+let overpayments = JSON.parse(localStorage.getItem('gold_overpayments') || '[]');
+let currentReceiptData = null;
+let currentModalTxId = null;
+let currentCardData = null;
+let chartInstances = {};
+
+function save() {
+  try {
+    localStorage.setItem('gold_customers', JSON.stringify(customers));
+    localStorage.setItem('gold_accounts', JSON.stringify(accounts));
+    localStorage.setItem('gold_transactions', JSON.stringify(transactions));
+    localStorage.setItem('gold_assignments', JSON.stringify(assignments));
+    localStorage.setItem('gold_overpayments', JSON.stringify(overpayments));
+  } catch(e) {
+    if (e.name === 'QuotaExceededError' || e.code === 22) {
+      // Try saving without images
+      var txNoImg = transactions.map(function(t){ return Object.assign({}, t, {receipt: t.receipt ? '[IMG]' : null}); });
+      var accNoImg = accounts.map(function(a){ return Object.assign({}, a, {cardImg: a.cardImg ? '[IMG]' : null}); });
+      try {
+        localStorage.setItem('gold_customers', JSON.stringify(customers));
+        localStorage.setItem('gold_accounts', JSON.stringify(accNoImg));
+        localStorage.setItem('gold_transactions', JSON.stringify(txNoImg));
+        localStorage.setItem('gold_assignments', JSON.stringify(assignments));
+    localStorage.setItem('gold_overpayments', JSON.stringify(overpayments));
+        alert('⚠️ فضای ذخیره‌سازی کم است. تصاویر ذخیره نشدند ولی بقیه اطلاعات ذخیره شد.\nپیشنهاد: اطلاعات را Export کنید.');
+      } catch(e2) {
+        alert('⚠️ خطا در ذخیره‌سازی: ' + e2.message);
+      }
+    } else {
+      alert('خطا: ' + e.message);
+    }
+  }
+}
+
+function fmt(n) {
+  return Number(n).toLocaleString('fa-IR');
+}
+
+function toEnDigit(str) {
+  return String(str)
+    .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776)
+    .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632)
+    .replace(/[^0-9]/g, '');
+}
+
+function formatWithComma(raw) {
+  const num = toEnDigit(String(raw)).replace(/^0+/, '');
+  if (!num) return '';
+  return Number(num).toLocaleString('fa-IR');
+}
+
+function getRawValue(inputId) {
+  const el = document.getElementById(inputId);
+  return Number(toEnDigit(el.value.replace(/,|٬|،/g, ''))) || 0;
+}
+
+function bindAmountInput(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', function() {
+    const raw = toEnDigit(this.value.replace(/,|٬|،/g, ''));
+    if (!raw) { this.value = ''; return; }
+    const formatted = Number(raw).toLocaleString('fa-IR');
+    const pos = this.selectionEnd;
+    const prevLen = this.value.length;
+    this.value = formatted;
+    const diff = formatted.length - prevLen;
+    this.setSelectionRange(pos + diff, pos + diff);
+  });
+  el.addEventListener('keydown', function(e) {
+    const allowed = ['Backspace','Delete','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','Tab'];
+    const isPersian = e.key >= '۰' && e.key <= '۹';
+    const isArabic = e.key >= '٠' && e.key <= '٩';
+    const isEnglish = e.key >= '0' && e.key <= '9';
+    if (!allowed.includes(e.key) && !isPersian && !isArabic && !isEnglish && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+    }
+  });
+}
+
+
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'customers') { renderCustomers(); bindAmountInput('c-opening'); }
+  if (tab === 'accounts') { populateSelects(); renderAccounts(); bindAmountInput('a-amount'); }
+  if (tab === 'transactions') { populateSelects(); renderTransactions(); bindAmountInput('t-amount'); }
+  if (tab === 'charts') renderCharts();
+  if (tab === 'split') initSplit();
+  if (tab === 'followup') initFollowup();
+  if (tab === 'overpay') renderOverpayReport();
+}
+
+function getBalance(customerId) {
+  let bal = 0;
+  transactions.forEach(t => {
+    if (t.receiver === customerId && t.status === 'تایید شده') bal += Number(t.amount);
+    if (t.payer === customerId && t.status === 'تایید شده') bal -= Number(t.amount);
+  });
+  return bal;
+}
+
+function getTotalBalance(customerId) {
+  const c = customers.find(x => x.id === customerId);
+  const txBal = getBalance(customerId);
+  const opening = c ? (Number(c.openingBalance) || 0) : 0;
+  const dir = c ? (c.openingDir || 'creditor') : 'creditor';
+  return txBal + (dir === 'creditor' ? opening : -opening);
+}
+
+
+
+
+
+/* ─── GOOGLE SHEETS SYNC ─── */
+var sheetsConfig = (function() {
+  try {
+    return JSON.parse(localStorage.getItem('gold_sheets_config') || '{}');
+  } catch(e) { return {}; }
+})();
+
+function saveSheetsConfig() {
+  var url = document.getElementById('sheets-url').value.trim();
+  var id = document.getElementById('sheets-id').value.trim();
+  if (!url) return alert('لینک Web App الزامی است');
+  sheetsConfig = { url: url, id: id };
+  localStorage.setItem('gold_sheets_config', JSON.stringify(sheetsConfig));
+  document.getElementById('sheets-setup-modal').style.display = 'none';
+  testSheetsConnection();
+}
+
+function clearSheetsConfig() {
+  sheetsConfig = {};
+  localStorage.removeItem('gold_sheets_config');
+  setSyncStatus('disconnected', 'قطع');
+}
+
+function showSheetsSetup() {
+  document.getElementById('sheets-url').value = sheetsConfig.url || '';
+  document.getElementById('sheets-id').value = sheetsConfig.id || '';
+  document.getElementById('sheets-setup-modal').style.display = 'flex';
+}
+
+function setSyncStatus(state, msg) {
+  var el = document.getElementById('sync-status');
+  el.className = 'sync-status ' + state;
+  var icons = { connected: '● متصل', disconnected: '● قطع', syncing: '⟳ در حال...' };
+  el.textContent = icons[state] || msg;
+  var msgEl = document.getElementById('sync-msg');
+  if (msg && msg !== icons[state]) {
+    msgEl.style.display = 'block';
+    msgEl.textContent = msg;
+    if (state !== 'syncing') setTimeout(function(){ msgEl.style.display='none'; }, 4000);
+  }
+}
+
+function testSheetsConnection() {
+  if (!sheetsConfig.url) return;
+  setSyncStatus('syncing', 'در حال بررسی اتصال...');
+  fetch(sheetsConfig.url + '?action=ping')
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d.ok) setSyncStatus('connected', 'اتصال برقرار است ✔');
+      else setSyncStatus('disconnected', 'خطا: ' + (d.error||'نامشخص'));
+    })
+    .catch(function(e){ setSyncStatus('disconnected', 'خطای اتصال: ' + e.message); });
+}
+
+function syncToSheets() {
+  if (!sheetsConfig.url) return showSheetsSetup();
+  setSyncStatus('syncing', 'در حال ذخیره...');
+  var data = {
+    customers: customers,
+    accounts: accounts.map(function(a){ return Object.assign({}, a, {cardImg: null}); }),
+    transactions: transactions.map(function(t){ return Object.assign({}, t, {receipt: null}); }),
+    assignments: assignments,
+    overpayments: overpayments
+  };
+  fetch(sheetsConfig.url, {
+    method: 'POST',
+    body: JSON.stringify({ action: 'save', ...data }),
+    headers: { 'Content-Type': 'text/plain' }
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if (d.ok) setSyncStatus('connected', '✔ ذخیره شد: ' + new Date().toLocaleTimeString('fa-IR'));
+    else setSyncStatus('connected', '⚠ خطا: ' + (d.error||''));
+  })
+  .catch(function(e){ setSyncStatus('disconnected', 'خطای ارسال: ' + e.message); });
+}
+
+function syncFromSheets() {
+  if (!sheetsConfig.url) return showSheetsSetup();
+  if (!confirm('داده‌های محلی با اطلاعات Google Sheets جایگزین می‌شوند. ادامه می‌دهید؟')) return;
+  setSyncStatus('syncing', 'در حال بارگذاری...');
+  fetch(sheetsConfig.url + '?action=load')
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (!d.ok) { setSyncStatus('disconnected', 'خطا: ' + (d.error||'')); return; }
+      var data = d.data;
+      if (data.customers) customers = data.customers;
+      if (data.accounts) accounts = data.accounts;
+      if (data.transactions) transactions = data.transactions;
+      if (data.assignments) assignments = data.assignments;
+      if (data.overpayments) overpayments = data.overpayments;
+      save();
+      populateSelects();
+      renderDashboard();
+      setSyncStatus('connected', '✔ بارگذاری شد: ' + new Date().toLocaleTimeString('fa-IR'));
+    })
+    .catch(function(e){ setSyncStatus('disconnected', 'خطا: ' + e.message); });
+}
+
+// Auto-sync every 5 minutes if connected
+setInterval(function() {
+  if (sheetsConfig.url && document.getElementById('sync-status').className.includes('connected')) {
+    syncToSheets();
+  }
+}, 5 * 60 * 1000);
+
+// Test connection on load
+if (sheetsConfig.url) setTimeout(testSheetsConnection, 1000);
+
+/* ─── PWA INSTALL ─── */
+var deferredPrompt;
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('pwa-install-bar').style.display = 'flex';
+});
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(r) {
+    deferredPrompt = null;
+    document.getElementById('pwa-install-bar').style.display = 'none';
+  });
+}
+
+/* ─── EXPORT / IMPORT ─── */
+function exportData() {
+  var data = {
+    customers: customers,
+    accounts: accounts,
+    transactions: transactions,
+    assignments: assignments,
+    overpayments: overpayments,
+    exportDate: new Date().toISOString()
+  };
+  var blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'gold-manager-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(input) {
+  var file = input.files[0];
+  if (!file) return;
+  if (!confirm('داده‌های فعلی با فایل Import جایگزین می‌شوند. ادامه می‌دهید؟')) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      if (data.customers) customers = data.customers;
+      if (data.accounts) accounts = data.accounts;
+      if (data.transactions) transactions = data.transactions;
+      if (data.assignments) assignments = data.assignments;
+      if (data.overpayments) overpayments = data.overpayments;
+      save();
+      populateSelects();
+      renderDashboard();
+      alert('✔ داده‌ها با موفقیت Import شدند');
+    } catch(err) {
+      alert('خطا در Import: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+function clearAllImages() {
+  if (!confirm('تمام عکس‌های فیش و کارت پاک شوند؟ (داده‌های دیگر حفظ می‌شوند)')) return;
+  transactions.forEach(function(t){ t.receipt = null; });
+  accounts.forEach(function(a){ a.cardImg = null; });
+  save();
+  alert('✔ عکس‌ها پاک شدند. فضای ذخیره‌سازی آزاد شد.');
+}
+
+/* ─── IMAGE COMPRESSION ─── */
+function compressImage(dataUrl, maxWidth, quality, callback) {
+  var img = new Image();
+  img.onload = function() {
+    var canvas = document.createElement('canvas');
+    var w = img.width, h = img.height;
+    if (w > maxWidth) { h = Math.round(h * maxWidth / w); w = maxWidth; }
+    canvas.width = w;
+    canvas.height = h;
+    var ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    callback(canvas.toDataURL('image/jpeg', quality));
+  };
+  img.src = dataUrl;
+}
+
+function onAccountCustomerChange() {
+  // فیلد نام صاحب حساب را خالی نگه می‌داریم تا کاربر خودش پر کند
+}
+
+function populateSelects() {
+  const opts = '<option value="">انتخاب کنید...</option>' + customers.map(c => '<option value="' + c.id + '">' + c.name + '</option>').join('');
+  const payerEl = document.getElementById('t-payer');
+  if (payerEl) payerEl.innerHTML = opts;
+  const accEl = document.getElementById('a-customer');
+  if (accEl) accEl.innerHTML = opts;
+}
+
+function addCustomer() {
+  const name = document.getElementById('c-name').value.trim();
+  if (!name) return alert('نام مشتری الزامی است');
+  const openingAmt = getRawValue('c-opening');
+  const openingDir = document.getElementById('c-opening-dir').value;
+  customers.push({
+    id: Date.now(),
+    name,
+    phone: document.getElementById('c-phone').value.trim(),
+    type: document.getElementById('c-type').value,
+    note: document.getElementById('c-note').value.trim(),
+    openingBalance: openingAmt,
+    openingDir: openingDir
+  });
+  save();
+  ['c-name','c-phone','c-note','c-opening'].forEach(id => document.getElementById(id).value = '');
+  renderCustomers();
+  populateSelects();
+}
+
+function deleteCustomer(id) {
+  if (!confirm('این مشتری حذف شود؟')) return;
+  customers = customers.filter(c => c.id !== id);
+  save(); renderCustomers(); populateSelects();
+}
+
+function renderCustomers() {
+  const q = document.getElementById('search-customer').value.toLowerCase();
+  const ft = document.getElementById('filter-ctype').value;
+  const tbody = document.getElementById('customers-tbody');
+  const filtered = customers.filter(c =>
+    (c.name.toLowerCase().includes(q) || (c.phone||'').includes(q)) && (!ft || c.type === ft)
+  );
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="empty-icon">👤</div>مشتری‌ای یافت نشد</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(c => {
+    const bal = getBalance(c.id);
+    const balClass = bal >= 0 ? 'balance-positive' : 'balance-negative';
+    const balText = bal >= 0 ? `${fmt(bal)} بستانکار` : `${fmt(Math.abs(bal))} بدهکار`;
+    const typeClass = c.type === 'طلبکار' ? 'badge-creditor' : c.type === 'بدهکار' ? 'badge-debtor' : 'badge-both';
+    const opening = c.openingBalance || 0;
+    const openingDir = c.openingDir || 'creditor';
+    const openingVal = opening > 0
+      ? `<span style="font-size:12px;font-weight:600;color:${openingDir==='creditor'?'#2e7d32':'#c62828'}">${fmt(opening)} ${openingDir==='creditor'?'بستانکار':'بدهکار'}</span>`
+      : `<button class="btn btn-outline btn-sm" onclick="openOpeningModal(${c.id})">+ وارد کردن</button>`;
+    const totalBal = bal + (openingDir === 'creditor' ? opening : -opening);
+    const totalBalClass = totalBal >= 0 ? 'balance-positive' : 'balance-negative';
+    const totalBalText = totalBal >= 0 ? `${fmt(totalBal)} بستانکار` : `${fmt(Math.abs(totalBal))} بدهکار`;
+    return `<tr>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.phone || '—'}</td>
+      <td><span class="badge ${typeClass}">${c.type}</span></td>
+      <td>${opening > 0 ? `<span onclick="openOpeningModal(${c.id})" style="cursor:pointer;" title="کلیک برای ویرایش">${openingVal}</span>` : openingVal}</td>
+      <td class="${totalBalClass}">${totalBalText}</td>
+      <td>${c.note || '—'}</td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="openTimeline(${c.id})">📋 تایم لاین</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCustomer(${c.id})">حذف</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function addAccount() {
+  const cid = Number(document.getElementById('a-customer').value);
+  const number = document.getElementById('a-number').value.trim();
+  const ownerName = document.getElementById('a-owner-name').value.trim();
+  const amount = getRawValue('a-amount');
+  if (!cid || !number) return alert('مشتری و شماره حساب الزامی است');
+  if (!ownerName) return alert('نام صاحب حساب الزامی است');
+  if (!amount) return alert('مبلغ کل حساب الزامی است');
+  accounts.push({
+    id: Date.now(),
+    customerId: cid,
+    number,
+    ownerName: document.getElementById('a-owner-name').value.trim(),
+    bank: document.getElementById('a-bank').value.trim(),
+    amount: getRawValue('a-amount'),
+    cardImg: currentCardData
+  });
+  save();
+  currentCardData = null;
+  document.getElementById('a-number').value = '';
+  document.getElementById('a-owner-name').value = '';
+  document.getElementById('a-bank').value = '';
+  document.getElementById('a-amount').value = '';
+  document.getElementById('a-card-label').textContent = '';
+  document.getElementById('a-card-img').value = '';
+  renderAccounts();
+}
+
+function deleteAccount(id) {
+  if (!confirm('این حساب حذف شود؟')) return;
+  accounts = accounts.filter(a => a.id !== id);
+  save(); renderAccounts();
+}
+
+function renderAccounts() {
+  const q = document.getElementById('search-account').value.toLowerCase();
+  const tbody = document.getElementById('accounts-tbody');
+  const filtered = accounts.filter(a => {
+    const c = customers.find(x => x.id === a.customerId);
+    return a.number.toLowerCase().includes(q) || (c && c.name.toLowerCase().includes(q));
+  }).sort((a, b) => b.id - a.id);
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-icon">💳</div>حسابی ثبت نشده</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(a => {
+    const c = customers.find(x => x.id === a.customerId);
+    const txs = transactions.filter(t => t.accountId === a.id);
+    const total = txs.reduce((s, t) => s + Number(t.amount), 0);
+    const payers = [...new Set(txs.map(t => {
+      const p = customers.find(x => x.id === t.payer);
+      return p ? p.name : null;
+    }).filter(Boolean))].join('، ') || '—';
+    const cardThumb = a.cardImg
+      ? `<img src="${a.cardImg}" style="width:44px;height:28px;object-fit:cover;border-radius:4px;border:1px solid #e8e0d0;cursor:pointer;" onclick="openCardModal(${a.id})" title="مشاهده کارت">`
+      : `<div style="width:44px;height:28px;border-radius:4px;background:#f5f5f0;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center;font-size:14px;">🪪</div>`;
+    return `<tr>
+      <td>${cardThumb}</td>
+      <td><strong>${c ? c.name : '—'}</strong>${a.ownerName && a.ownerName !== (c ? c.name : '') ? '<br><span style="font-size:11px;color:#888;">'+a.ownerName+'</span>' : ''}</td>
+      <td style="font-family:monospace; font-size:12px; direction:ltr; text-align:right">${a.number}</td>
+      <td>${a.bank || '—'}</td>
+      <td style="font-size:12px; color:#666">${payers}</td>
+      <td style="color:#2e7d32; font-weight:600">${fmt(total)} ریال</td>
+      <td style="color:#b8922a; font-weight:600">${a.amount ? fmt(a.amount)+' ریال' : '—'}</td>
+      <td style="display:flex;gap:4px;">
+        <button class="btn btn-outline btn-sm" onclick="openEditAccount(${a.id})">✏️ ویرایش</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteAccount(${a.id})">🗑 حذف</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function updateAccountSelect() {
+  const rid = Number(document.getElementById('t-receiver').value);
+  const sel = document.getElementById('t-account');
+  const accs = accounts.filter(a => a.customerId === rid);
+  if (!accs.length) {
+    sel.innerHTML = '<option value="">این مشتری حساب ثبت‌شده‌ای ندارد</option>';
+  } else {
+    sel.innerHTML = '<option value="">انتخاب حساب</option>' + accs.map(a =>
+      `<option value="${a.id}">${a.number}${a.bank ? ' — ' + a.bank : ''}</option>`
+    ).join('');
+  }
+}
+
+function handleReceiptUpload(input) {
+  var file = input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    compressImage(e.target.result, 800, 0.6, function(compressed) {
+      currentReceiptData = compressed;
+      var kb = Math.round(compressed.length * 0.75 / 1024);
+      document.getElementById('upload-label').textContent = '✔ ' + file.name + ' (' + kb + ' KB)';
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleCardImgUpload(input) {
+  var file = input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    compressImage(e.target.result, 600, 0.5, function(compressed) {
+      currentCardData = compressed;
+      var kb = Math.round(compressed.length * 0.75 / 1024);
+      document.getElementById('a-card-label').textContent = '✔ ' + file.name + ' (' + kb + ' KB)';
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function closeCardModal(event) {
+  if (!event || event.target === document.getElementById('card-modal')) {
+    document.getElementById('card-modal').classList.remove('open');
+  }
+}
+
+function openCardModal(accountId) {
+  const a = accounts.find(x => x.id === accountId);
+  if (!a || !a.cardImg) return;
+  const c = customers.find(x => x.id === a.customerId);
+  document.getElementById('card-modal-title').textContent = 'کارت ' + (c ? c.name : '');
+  document.getElementById('card-modal-img').src = a.cardImg;
+  document.getElementById('card-modal').classList.add('open');
+}
+
+function addTransaction() {
+  const payer = Number(document.getElementById('t-payer').value);
+  const receiver = Number(document.getElementById('t-receiver').value);
+  const accountId = t_selectedAccountId || Number(document.getElementById('t-account').value) || null;
+  const amount = getRawValue('t-amount');
+  const jalaliInput = document.getElementById('t-date').value;
+  const date = jalaliInput ? jalaliToGreg(jalaliInput) : new Date().toISOString().split('T')[0];
+  const tracking = document.getElementById('t-tracking') ? document.getElementById('t-tracking').value.trim() : '';
+  const noteRaw = document.getElementById('t-note').value.trim();
+  const note = [tracking ? 'پیگیری: ' + tracking : '', noteRaw].filter(Boolean).join(' — ');
+  // auto-set receiver from account if missing
+  let finalReceiver = receiver;
+  if (!finalReceiver && accountId) {
+    const acc = accounts.find(x => x.id === accountId);
+    if (acc) finalReceiver = acc.customerId;
+  }
+  if (!payer || !finalReceiver || !amount) return alert('پرداخت‌کننده، شماره حساب و مبلغ را انتخاب کنید');
+  transactions.push({ id: Date.now(), payer: payer, receiver: finalReceiver, accountId: accountId, amount: amount, date: date, note: note, receipt: currentReceiptData, status: 'تایید شده' });
+  save();
+  updateAlarm();
+  currentReceiptData = null;
+  document.getElementById('upload-label').textContent = '';
+  document.getElementById('t-receipt').value = '';
+  document.getElementById('t-amount').value = '';
+  document.getElementById('t-note').value = '';
+  if (document.getElementById('t-tracking')) document.getElementById('t-tracking').value = '';
+  t_selectedAccountId = null;
+  document.getElementById('t-acc-panel').style.display = 'none';
+  document.getElementById('t-details-panel').style.display = 'none';
+  document.getElementById('t-payer').value = '';
+  var lastPayer = payer;
+  var lastAccId = accountId;
+  renderTransactions();
+  checkOverpaymentAfterTx(lastPayer, lastAccId);
+}
+
+function changeStatus(id, status) {
+  const t = transactions.find(x => x.id === id);
+  if (t) { t.status = status; save(); renderTransactions(); renderDashboard(); updateAlarm(); }
+}
+
+function deleteTx(id) {
+  var numId = Number(id);
+  if (!confirm('این تراکنش حذف شود؟')) return;
+  transactions = transactions.filter(function(t){ return Number(t.id) !== numId; });
+  save(); renderTransactions(); renderDashboard();
+}
+
+function renderTransactions() {
+  const q = document.getElementById('search-tx').value.toLowerCase();
+  const fs = document.getElementById('filter-status').value;
+  const tbody = document.getElementById('tx-tbody');
+  const filtered = [...transactions].filter(t => {
+    const p = customers.find(x => x.id === t.payer);
+    const r = customers.find(x => x.id === t.receiver);
+    const a = accounts.find(x => x.id === t.accountId);
+    return (!fs || t.status === fs) && (
+      (p && p.name.toLowerCase().includes(q)) ||
+      (r && r.name.toLowerCase().includes(q)) ||
+      (a && a.number.toLowerCase().includes(q)) ||
+      String(t.amount).includes(q)
+    );
+  }).sort((a, b) => b.id - a.id);
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="9"><div class="empty"><div class="empty-icon">🔄</div>تراکنشی یافت نشد</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(function(t) {
+    var p = customers.find(function(x){ return x.id === t.payer; });
+    var r = customers.find(function(x){ return x.id === t.receiver; });
+    var a = accounts.find(function(x){ return x.id === t.accountId; });
+    var sc = {'در انتظار':'badge-pending','تایید شده':'badge-confirmed','رد شده':'badge-rejected'}[t.status] || '';
+    var receiptCell = t.receipt
+      ? '<img src="'+t.receipt+'" class="receipt-thumb" onclick="openModal('+t.id+')" title="مشاهده رسید">'
+      : '<div class="no-receipt" title="رسیدی ندارد">📷</div>';
+    var statusCell = '<select class="badge '+sc+'" style="border:none;cursor:pointer;font-weight:600;" onchange="changeStatus('+t.id+', this.value)">'
+      + '<option'+(t.status==='در انتظار'?' selected':'')+'>در انتظار</option>'
+      + '<option'+(t.status==='تایید شده'?' selected':'')+'>تایید شده</option>'
+      + '<option'+(t.status==='رد شده'?' selected':'')+'>رد شده</option>'
+      + '</select>';
+    var num = a ? (a.number.length > 20 ? a.number.slice(0,20)+'...' : a.number) : '—';
+    return '<tr>'
+      + '<td><strong>'+(p ? p.name : '—')+'</strong></td>'
+      + '<td><strong>'+(r ? r.name : '—')+'</strong></td>'
+      + '<td style="font-family:monospace;font-size:11px;direction:ltr;text-align:right">'+num+'</td>'
+      + '<td style="color:#b8922a;font-weight:600">'+fmt(t.amount)+' ریال</td>'
+      + (function(){
+          if (!t.accountId || !t.payer) return '<td style="color:#aaa;font-size:12px;">—</td>';
+          var asgn = getAssignedForPayer(t.payer, t.accountId);
+          var paid = getPaidForPayer(t.payer, t.accountId);
+          var rem = asgn - paid;
+          var col = rem <= 0 ? '#2e7d32' : '#c62828';
+          var label = rem <= 0 ? 'تسویه ✅' : fmt(Math.abs(rem))+' ریال مانده';
+          return '<td style="font-size:12px;font-weight:600;color:'+col+';">'+label+'</td>';
+        })()
+      + '<td>'+receiptCell+'</td>'
+      + '<td>'+statusCell+'</td>'
+      + '<td>'+gregToJalali(t.date)+'</td>'
+      + '<td style="font-size:12px;color:#888;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(t.note||'—')+'</td>'
+      + '<td style="display:flex;gap:4px;">'
+      +   (t.status !== 'برگشت خورده'
+            ? '<button class="btn btn-sm" onclick="returnTx('+t.id+')" style="background:#fff3e0;color:#e65100;border:1px solid #e65100;" title="برگشت واریز">↩ برگشت</button>'
+            : '<span style="font-size:11px;color:#e65100;font-weight:600;">↩ برگشت خورده</span>')
+      +   '<button class="btn btn-danger btn-sm" onclick="deleteTx('+t.id+')">🗑</button>'
+      + '</td>'
+      + '</tr>';
+  }).join('');
+}
+
+function openModal(id) {
+  const t = transactions.find(x => x.id === id);
+  if (!t) return;
+  currentModalTxId = id;
+  const p = customers.find(x => x.id === t.payer);
+  const r = customers.find(x => x.id === t.receiver);
+  const a = accounts.find(x => x.id === t.accountId);
+  document.getElementById('modal-title').textContent = 'رسید پرداخت';
+  if (t.receipt) document.getElementById('modal-img').src = t.receipt;
+  document.getElementById('modal-img').style.display = t.receipt ? 'block' : 'none';
+  document.getElementById('modal-info').innerHTML = `
+    <strong>پرداخت‌کننده:</strong> ${p?.name||'—'}<br>
+    <strong>دریافت‌کننده:</strong> ${r?.name||'—'}<br>
+    <strong>حساب:</strong> ${a?.number||'—'} (${a?.bank||'—'})<br>
+    <strong>مبلغ:</strong> ${fmt(t.amount)} ریال<br>
+    <strong>تاریخ:</strong> ${gregToJalali(t.date)}<br>
+    <strong>وضعیت:</strong> ${t.status}<br>
+    ${t.note ? `<strong>یادداشت:</strong> ${t.note}` : ''}
+  `;
+  document.getElementById('img-modal').classList.add('open');
+}
+
+function closeModal(event) {
+  if (!event || event.target === document.getElementById('img-modal')) {
+    document.getElementById('img-modal').classList.remove('open');
+    currentModalTxId = null;
+  }
+}
+
+function setModalStatus(status) {
+  if (currentModalTxId) { changeStatus(currentModalTxId, status); closeModal(); }
+}
+
+function copyTxInfo() {
+  const t = transactions.find(x => x.id === currentModalTxId);
+  if (!t) return;
+  const p = customers.find(x => x.id === t.payer);
+  const r = customers.find(x => x.id === t.receiver);
+  const a = accounts.find(x => x.id === t.accountId);
+  const text = `تراکنش طلا\n━━━━━━━━━━━━━\nپرداخت‌کننده: ${p?.name||'—'}\nدریافت‌کننده: ${r?.name||'—'}\nشماره حساب: ${a?.number||'—'}\nبانک: ${a?.bank||'—'}\nمبلغ: ${fmt(t.amount)} ریال\nتاریخ: ${gregToJalali(t.date)}\nوضعیت: ${t.status}${t.note ? '\nیادداشت: '+t.note : ''}`;
+  navigator.clipboard.writeText(text).then(() => alert('اطلاعات کپی شد ✔')).catch(() => prompt('اطلاعات:', text));
+}
+
+
+
+/* ─── SPLIT MODE 1: one account → multiple payers ─── */
+function initSplit() {
+  // پاک‌سازی فیلد سرچ حساب
+  var searchEl = document.getElementById('sp1-account-search');
+  var hiddenEl = document.getElementById('sp1-account');
+  if (searchEl) searchEl.value = '';
+  if (hiddenEl) hiddenEl.value = '';
+  document.getElementById('sp1-owner-info').style.display = 'none';
+
+  // تاریخ پیش‌فرض
+  if (!document.getElementById('sp1-date').value) {
+    document.getElementById('sp1-date').value = todayJalali();
+  }
+
+  // اضافه کردن یک ردیف اگه خالیه
+  if (!document.getElementById('sp1-debtors-list').children.length) sp1AddRow();
+
+  // bind کردن مبالغ
+  document.querySelectorAll('.sp-amount-input').forEach(function(el) {
+    bindAmountInput(el.id);
+  });
+}
+
+function getAccountTotalBalance(customerId) {
+  const c = customers.find(x => x.id === customerId);
+  const opening = c ? (Number(c.openingBalance) || 0) : 0;
+  const dir = c ? (c.openingDir || 'creditor') : 'creditor';
+  const txReceived = transactions.filter(t => t.receiver === customerId && t.status === 'تایید شده').reduce((s,t)=>s+Number(t.amount),0);
+  const txPaid = transactions.filter(t => t.payer === customerId && t.status === 'تایید شده').reduce((s,t)=>s+Number(t.amount),0);
+  const openingVal = dir === 'creditor' ? opening : -opening;
+  return openingVal + txReceived - txPaid;
+}
+
+function getAccountSplitTotal(aid) {
+  return assignments.filter(a => a.accountId === aid).reduce((s,a)=>s+Number(a.amount),0);
+}
+
+function getAssignedForPayer(payerId, accountId) {
+  return assignments.filter(a => a.payerId === payerId && a.accountId === accountId).reduce((s,a)=>s+Number(a.amount),0);
+}
+
+function getPaidForPayer(payerId, accountId) {
+  return transactions.filter(function(t){
+    return t.payer === payerId && t.accountId === accountId && t.status === 'تایید شده';
+  }).reduce(function(s,t){ return s+Number(t.amount); }, 0);
+}
+
+function getAllPaidForPayer(payerId, accountId) {
+  return transactions.filter(t => t.payer === payerId && t.accountId === accountId).reduce((s,t)=>s+Number(t.amount),0);
+}
+
+// Total paid to an account by ALL payers (confirmed only)
+function getTotalPaidToAccount(accountId) {
+  return transactions.filter(function(t){
+    return t.accountId === accountId && t.status === 'تایید شده';
+  }).reduce(function(s,t){ return s+Number(t.amount); }, 0);
+}
+
+// Remaining = account.amount - total paid to it
+function getAccountRemaining(accountId) {
+  const a = accounts.find(x => x.id === accountId);
+  const total = a && a.amount ? Number(a.amount) : getAccountSplitTotal(accountId);
+  return total - getTotalPaidToAccount(accountId);
+}
+
+// Per-payer remaining = their assignment - their paid
+function getPayerRemaining(payerId, accountId) {
+  return getAssignedForPayer(payerId, accountId) - getPaidForPayer(payerId, accountId);
+}
+
+
+
+/* ─── SP1 PAYER SEARCH DROPDOWN ─── */
+function renderSp1PayerItems(rowId, filtered) {
+  var dd = document.getElementById('sp1-payer-dd-' + rowId);
+  if (!dd) return;
+  if (!filtered.length) {
+    dd.innerHTML = '<div style="padding:8px 12px;color:#aaa;font-size:13px;">مشتری‌ای یافت نشد</div>';
+    return;
+  }
+  var html = '';
+  filtered.forEach(function(c) {
+    var bal = getTotalBalance(c.id);
+    var balColor = bal >= 0 ? '#2e7d32' : '#c62828';
+    var balText = bal >= 0 ? fmt(bal) + ' بستانکار' : fmt(Math.abs(bal)) + ' بدهکار';
+    html += '<div class="sp1-payer-item" data-id="' + c.id + '" data-row="' + rowId + '" data-label="' + c.name.replace(/"/g,'') + '" '
+      + 'style="padding:8px 12px;cursor:pointer;border-bottom:1px solid #f0ebe0;">'
+      + '<div style="font-weight:600;font-size:13px;">' + c.name + (c.phone ? ' <span style="font-weight:400;color:#888;font-size:11px;">· ' + c.phone + '</span>' : '') + '</div>'
+      + '<div style="font-size:11px;color:' + balColor + ';">' + balText + ' ریال</div>'
+      + '</div>';
+  });
+  dd.innerHTML = html;
+  dd.querySelectorAll('.sp1-payer-item').forEach(function(el) {
+    el.addEventListener('mouseover', function(){ this.style.background='#fdf9f2'; });
+    el.addEventListener('mouseout', function(){ this.style.background=''; });
+    el.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      var rid = this.getAttribute('data-row');
+      var cid = this.getAttribute('data-id');
+      var label = this.getAttribute('data-label');
+      document.getElementById('sp1-payer-' + rid).value = cid;
+      document.getElementById('sp1-payer-search-' + rid).value = label;
+      document.getElementById('sp1-payer-dd-' + rid).style.display = 'none';
+      sp1CalcSummary();
+    });
+  });
+}
+
+function filterSp1Payer(rowId) {
+  var q = document.getElementById('sp1-payer-search-' + rowId).value.toLowerCase();
+  var filtered = q ? customers.filter(function(c){
+    return (c.name + ' ' + (c.phone||'')).toLowerCase().includes(q);
+  }) : customers;
+  renderSp1PayerItems(rowId, filtered);
+  document.getElementById('sp1-payer-dd-' + rowId).style.display = 'block';
+}
+
+function showSp1PayerDD(rowId) {
+  filterSp1Payer(rowId);
+}
+
+function hideSp1PayerDD(rowId) {
+  var dd = document.getElementById('sp1-payer-dd-' + rowId);
+  if (dd) dd.style.display = 'none';
+}
+
+/* ─── SP1 ACCOUNT SEARCH DROPDOWN ─── */
+function getSp1AccountsSorted() {
+  // Sort by id descending (newest first)
+  return accounts.slice().sort(function(a, b) { return b.id - a.id; });
+}
+
+function renderSp1DropdownItems(filtered) {
+  var dd = document.getElementById('sp1-account-dropdown');
+  if (!filtered.length) {
+    dd.innerHTML = '<div style="padding:10px 14px;color:#aaa;font-size:13px;">حسابی یافت نشد</div>';
+    return;
+  }
+  var html = '';
+  filtered.forEach(function(a) {
+    var c = customers.find(function(x){ return x.id === a.customerId; });
+    var customerName = c ? c.name : '—';
+    var ownerName = a.ownerName || '';
+    var displayLabel = customerName + (ownerName ? ' — ' + ownerName : '') + ' · ' + (a.bank||'') + ' ···' + a.number.slice(-6);
+    var paid = getTotalPaidToAccount(a.id);
+    var total = a.amount && Number(a.amount) > 0 ? Number(a.amount) : getAccountSplitTotal(a.id);
+    var pct = total > 0 ? Math.min(100, Math.round(paid/total*100)) : 0;
+    var statusColor = pct >= 100 ? '#2e7d32' : '#b8922a';
+    var statusText = pct >= 100 ? '✅ تکمیل' : pct + '% واریز';
+    var mandeText = total > 0 ? ' · مانده: ' + fmt(total - paid) + ' ریال' : '';
+    html += '<div class="sp1-acc-item" data-id="' + a.id + '" data-label="' + displayLabel.replace(/"/g, '') + '" '
+      + 'style="padding:10px 14px;cursor:pointer;border-bottom:1px solid #f0ebe0;">'
+      + '<div style="font-weight:700;font-size:13px;color:#1a1a1a;">' + customerName + '</div>'
+      + (ownerName ? '<div style="font-size:12px;color:#666;margin-top:1px;">صاحب کارت: ' + ownerName + '</div>' : '')
+      + '<div style="font-size:11px;color:#888;font-family:monospace;direction:ltr;text-align:right;margin:2px 0;">' + (a.bank||'') + ' · ' + a.number + '</div>'
+      + (total > 0 ? '<div style="font-size:11px;color:' + statusColor + ';">' + fmt(total) + ' ریال · ' + statusText + mandeText + '</div>' : '')
+      + '</div>';
+  });
+  dd.innerHTML = html;
+  dd.querySelectorAll('.sp1-acc-item').forEach(function(el) {
+    el.addEventListener('mouseover', function(){ this.style.background='#fdf9f2'; });
+    el.addEventListener('mouseout', function(){ this.style.background=''; });
+    el.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      selectSp1Account(Number(this.getAttribute('data-id')), this.getAttribute('data-label'));
+    });
+  });
+}
+
+function filterSp1Accounts() {
+  var q = document.getElementById('sp1-account-search').value.toLowerCase();
+  var sorted = getSp1AccountsSorted();
+  var filtered = q ? sorted.filter(function(a) {
+    var c = customers.find(function(x){ return x.id === a.customerId; });
+    return ((c ? c.name : '') + ' ' + (a.ownerName||'') + ' ' + (a.bank||'') + ' ' + a.number).toLowerCase().includes(q);
+  }) : sorted;
+  renderSp1DropdownItems(filtered);
+  document.getElementById('sp1-account-dropdown').style.display = 'block';
+}
+
+function showSp1Dropdown() {
+  filterSp1Accounts();
+}
+
+function hideSp1Dropdown() {
+  document.getElementById('sp1-account-dropdown').style.display = 'none';
+}
+
+function selectSp1Account(id, label) {
+  document.getElementById('sp1-account').value = id;
+  document.getElementById('sp1-account-search').value = label;
+  document.getElementById('sp1-account-dropdown').style.display = 'none';
+  sp1UpdateOwner();
+}
+
+function sp1UpdateOwner() {
+  const aid = Number(document.getElementById('sp1-account').value);
+  const a = accounts.find(x => x.id === aid);
+  const info = document.getElementById('sp1-owner-info');
+  if (!a) { info.style.display = 'none'; return; }
+  const c = customers.find(x => x.id === a.customerId);
+  const accAmountBase = (a.amount && Number(a.amount) > 0) ? Number(a.amount) : getAccountTotalBalance(a.customerId);
+  const totalBal = accAmountBase;
+  const splitSoFar = getTotalPaidToAccount(aid);
+  const remaining = totalBal - splitSoFar;
+  const remColor = remaining >= 0 ? '#2e7d32' : '#c62828';
+  info.style.display = 'block';
+  info.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <div>🏦 <strong>${c ? c.name : '—'}</strong> &nbsp;|&nbsp; ${a.bank || ''} &nbsp;|&nbsp; <span style="font-family:monospace;font-size:12px;">${a.number}</span></div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <div style="text-align:center;">
+          <div style="font-size:11px;color:#888;margin-bottom:2px;">مانده کل طلبکار</div>
+          <div style="font-size:15px;font-weight:700;color:#b8922a;">${fmt(Math.abs(totalBal))} ریال</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px;color:#888;margin-bottom:2px;">تقسیم‌شده تاکنون</div>
+          <div style="font-size:15px;font-weight:700;color:#1565c0;">${fmt(splitSoFar)} ریال</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px;color:#888;margin-bottom:2px;">باقی‌مانده تقسیم‌نشده</div>
+          <div style="font-size:15px;font-weight:700;color:${remColor};">${fmt(Math.abs(remaining))} ریال</div>
+        </div>
+      </div>
+    </div>`;
+  sp1CalcSummary();
+}
+
+let sp1RowId = 0;
+function sp1AddRow() {
+  const id = ++sp1RowId;
+  const custOpts = '<option value="">انتخاب بدهکار</option>' + customers.map(c =>
+    `<option value="${c.id}">${c.name}</option>`).join('');
+  const div = document.createElement('div');
+  div.className = 'sp-row sp-row-1';
+  div.id = 'sp1-row-' + id;
+  div.innerHTML = `
+    <div><label>بدهکار</label><select id="sp1-payer-${id}">${custOpts}</select></div>
+    <div><label>مبلغ (ریال)</label><input id="sp1-amt-${id}" class="sp-amount-input" type="text" inputmode="numeric" placeholder="۰" autocomplete="off" oninput="sp1CalcSummary()"></div>
+    <div><label>یادداشت</label><input id="sp1-note-${id}" type="text" placeholder="اختیاری"></div>
+    <button class="sp-remove" onclick="sp1RemoveRow(${id})">✕</button>`;
+  document.getElementById('sp1-debtors-list').appendChild(div);
+  bindAmountInput('sp1-amt-' + id);
+}
+
+function sp1RemoveRow(id) {
+  var el = document.getElementById('sp1-row-' + id);
+  if (el) el.remove();
+  sp1CalcSummary();
+}
+
+function sp1CalcSummary() {
+  let total = 0;
+  let count = 0;
+  document.querySelectorAll('[id^="sp1-amt-"]').forEach(function(el) {
+    var v = getRawValue(el.id);
+    if (v > 0) { total += v; count++; }
+  });
+  const sum = document.getElementById('sp1-summary');
+  const aid = Number(document.getElementById('sp1-account').value);
+  const a = accounts.find(x => x.id === aid);
+  if (total > 0 || (a && aid)) {
+    const totalBal = a ? getAccountTotalBalance(a.customerId) : 0;
+    const splitSoFar = a ? getAccountSplitTotal(aid) : 0;
+    const afterThis = totalBal - splitSoFar - total;
+    const afterColor = afterThis >= 0 ? '#2e7d32' : '#c62828';
+    const afterLabel = afterThis >= 0 ? 'باقی‌مانده بعد از این تقسیم' : 'بیشتر از مانده طلبکار';
+    sum.style.display = 'block';
+    sum.style.background = afterThis >= 0 ? '#e8f5e9' : '#ffebee';
+    sum.style.borderColor = afterThis >= 0 ? '#a5d6a7' : '#ef9a9a';
+    sum.innerHTML = `
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+        <span>جمع این تقسیم: <strong>${fmt(total)} ریال</strong> از <strong>${count}</strong> نفر</span>
+        ${a ? `<span style="color:${afterColor};font-weight:600;">▶ ${afterLabel}: ${fmt(Math.abs(afterThis))} ریال</span>` : ''}
+      </div>`;
+  } else {
+    sum.style.display = 'none';
+  }
+}
+
+function sp1Submit() {
+  const aid = Number(document.getElementById('sp1-account').value);
+  const date = jalaliToGreg(document.getElementById('sp1-date').value) || new Date().toISOString().split('T')[0];
+  if (!aid) return alert('شماره حساب مقصد را انتخاب کنید');
+  const rows = [];
+  // فقط hidden inputها (نه search inputها)
+  var rowEls = document.querySelectorAll('[id^="sp1-payer-"]');
+  rowEls.forEach(function(el) {
+    if (el.type === 'hidden') {
+      var rowId = el.id.replace('sp1-payer-', '');
+      var payer = Number(el.value);
+      var amount = getRawValue('sp1-amt-' + rowId);
+      var note = (document.getElementById('sp1-note-' + rowId) || {}).value || '';
+      if (payer && amount > 0) rows.push({ payer: payer, amount: amount, note: note });
+    }
+  });
+  if (!rows.length) return alert('حداقل یک بدهکار با مبلغ وارد کنید');
+  rows.forEach(r => {
+    assignments.push({ id: Date.now(), payerId: r.payer, accountId: aid, amount: r.amount, date, note: r.note });
+  });
+  save();
+  alert('✔ ' + rows.length + ' تخصیص شماره حساب ثبت شد — حالا مشتری می‌تواند از تب تراکنش‌ها واریزی ثبت کند');
+  document.getElementById('sp1-debtors-list').innerHTML = '';
+  sp1RowId = 0;
+  sp1AddRow();
+  document.getElementById('sp1-summary').style.display = 'none';
+  sp1UpdateOwner();
+}
+
+/* ─── SPLIT MODE 2: one payer → multiple accounts ─── */
+
+
+
+
+
+
+
+
+
+
+
+
+/* ─── SMART TRANSACTION FORM ─── */
+let t_selectedAccountId = null;
+
+function onPayerChange() {
+  const pid = Number(document.getElementById('t-payer').value);
+  t_selectedAccountId = null;
+  document.getElementById('t-account').value = '';
+  document.getElementById('t-receiver').value = '';
+  document.getElementById('t-acc-panel').style.display = 'none';
+  document.getElementById('t-details-panel').style.display = 'none';
+  if (!pid) return;
+
+  // Find all accounts assigned to this payer via assignments table
+  const assignedAccIds = [...new Set(assignments.filter(a => a.payerId === pid).map(a => a.accountId))];
+  if (!assignedAccIds.length) {
+    document.getElementById('t-acc-panel').style.display = 'block';
+    document.getElementById('t-acc-cards').innerHTML = `<div style="background:#fff8e1;border:1px solid #f57f17;border-radius:8px;padding:12px 14px;color:#e65100;font-size:13px;">
+      ⚠️ هیچ شماره حسابی به این مشتری تخصیص داده نشده.<br>
+      <span style="font-size:12px;color:#888;margin-top:4px;display:block;">ابتدا از تب <strong>✂️ تقسیم</strong> شماره حساب به این مشتری اختصاص دهید.</span>
+    </div>`;
+    return;
+  }
+
+  // Sort: incomplete first
+  assignedAccIds.sort((a, b) => {
+    const pctA = (() => { const asgn = getAssignedForPayer(pid, a); const pd = getPaidForPayer(pid, a); return asgn > 0 ? pd/asgn : 0; })();
+    const pctB = (() => { const asgn = getAssignedForPayer(pid, b); const pd = getPaidForPayer(pid, b); return asgn > 0 ? pd/asgn : 0; })();
+    return pctA - pctB;
+  });
+
+  const cards = assignedAccIds.map(aid => {
+    const a = accounts.find(x => x.id === aid);
+    if (!a) return '';
+    const owner = customers.find(x => x.id === a.customerId);
+    const assigned = getAssignedForPayer(pid, aid);
+    const paid = getPaidForPayer(pid, aid);
+    const remaining = assigned - paid;
+    const pct = assigned > 0 ? Math.min(100, Math.round(paid/assigned*100)) : 0;
+    const isComplete = pct >= 100;
+    const isOver = paid > assigned;
+    const bg = isOver ? '#e3f2fd' : isComplete ? '#e8f5e9' : '#fffde7';
+    const border = isOver ? '#1565c0' : isComplete ? '#2e7d32' : '#f57f17';
+    const statusText = isOver ? '💙 اضافه‌واریزی' : isComplete ? '✅ تکمیل شده' : `🟡 مانده: ${fmt(remaining)} ریال`;
+
+    return `<div onclick="selectAccountForTx(${aid})" style="cursor:pointer;background:${bg};border:1.5px solid ${border};border-radius:10px;padding:12px 14px;transition:box-shadow 0.15s;" id="t-acc-card-${aid}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#1a1a1a;">🏦 ${owner ? owner.name : '—'} &nbsp;<span style="font-weight:400;color:#888;font-size:11px;">${a.bank || ''}</span></div>
+          <div style="font-size:11px;font-family:monospace;color:#666;margin-top:2px;direction:ltr;text-align:right;">${a.number}</div>
+        </div>
+        <span style="font-size:11px;font-weight:700;color:${border};">${statusText}</span>
+      </div>
+      <div style="margin-top:8px;height:6px;background:#e8e0d0;border-radius:3px;overflow:hidden;">
+        <div style="width:${Math.min(100,pct)}%;height:100%;background:${border};border-radius:3px;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-top:4px;">
+        <span>تخصیص: <strong>${fmt(assigned)} ریال</strong></span>
+        <span>پرداخت: <strong style="color:${isOver?'#1565c0':'#2e7d32'}">${fmt(paid)} ریال</strong></span>
+        <span style="color:${remaining>0?'#c62828':'#2e7d32'};font-weight:700;">${remaining>0?fmt(remaining)+' ریال مانده ⬅':'تسویه ✅'}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('t-acc-panel').style.display = 'block';
+  document.getElementById('t-acc-cards').innerHTML = cards;
+}
+
+function selectAccountForTx(aid) {
+  t_selectedAccountId = aid;
+  document.getElementById('t-account').value = aid;
+  // highlight selected
+  document.querySelectorAll('[id^="t-acc-card-"]').forEach(el => {
+    el.style.boxShadow = '';
+    el.style.outline = '';
+  });
+  const sel = document.getElementById('t-acc-card-' + aid);
+  if (sel) { sel.style.outline = '3px solid #b8922a'; sel.style.boxShadow = '0 0 0 4px rgba(184,146,42,0.15)'; }
+
+  const a = accounts.find(x => x.id === aid);
+  const owner = a ? customers.find(x => x.id === a.customerId) : null;
+  if (owner) document.getElementById('t-receiver').value = owner.id;
+
+  const pid = Number(document.getElementById('t-payer').value);
+  const assigned = getAssignedForPayer(pid, aid);
+  const paid = getPaidForPayer(pid, aid);
+  const remaining = assigned - paid;
+
+  document.getElementById('t-selected-acc-info').innerHTML = `
+    <div style="font-weight:700;color:#b8922a;margin-bottom:6px;">💳 ${owner ? owner.name : '—'} — ${a ? a.bank || '' : ''}</div>
+    <div style="font-size:11px;font-family:monospace;color:#666;margin-bottom:8px;direction:ltr;text-align:right;">${a ? a.number : ''}</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <span style="font-size:12px;">تخصیص: <strong>${fmt(assigned)} ریال</strong></span>
+      <span style="font-size:12px;color:#2e7d32;">پرداخت: <strong>${fmt(paid)} ریال</strong></span>
+      <span style="font-size:12px;color:${remaining > 0 ? '#c62828' : '#2e7d32'};">مانده: <strong>${fmt(Math.abs(remaining))} ریال</strong></span>
+    </div>`;
+
+  document.getElementById('t-details-panel').style.display = 'block';
+  bindAmountInput('t-amount');
+  document.getElementById('t-amount').focus();
+}
+
+/* ─── QUICK PAY MODAL ─── */
+let qpData = { payerId: null, accountId: null, receiptData: null };
+
+function openQuickPay(payerId, accountId) {
+  try {
+  qpData = { payerId: payerId, accountId: accountId, receiptData: null };
+  var a = accounts.find(function(x){ return x.id === accountId; });
+  var payer = customers.find(function(x){ return x.id === payerId; });
+  var owner = a ? customers.find(function(x){ return x.id === a.customerId; }) : null;
+  var assigned = getAssignedForPayer(payerId, accountId);
+  var paid = getPaidForPayer(payerId, accountId);
+  var remaining = assigned - paid;
+  var remColor = remaining > 0 ? '#c62828' : '#2e7d32';
+  var ownerLabel = (a && a.ownerName) ? a.ownerName : (owner ? owner.name : '—');
+
+  document.getElementById('qp-info').innerHTML =
+    '<div style="font-weight:700;color:#b8922a;margin-bottom:6px;">👤 '+(payer ? payer.name : '—')+' &nbsp;→&nbsp; 🏦 '+ownerLabel+'</div>'
+    + '<div style="font-size:11px;font-family:monospace;color:#666;margin-bottom:8px;direction:ltr;">'+(a ? a.number : '')+(a && a.bank ? ' · '+a.bank : '')+'</div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">'
+    + '<div style="background:rgba(0,0,0,0.04);border-radius:6px;padding:6px 8px;text-align:center;">'
+    +   '<div style="font-size:10px;color:#888;">تخصیص</div>'
+    +   '<div style="font-size:13px;font-weight:700;">'+fmt(assigned)+' ریال</div>'
+    + '</div>'
+    + '<div style="background:rgba(0,0,0,0.04);border-radius:6px;padding:6px 8px;text-align:center;">'
+    +   '<div style="font-size:10px;color:#2e7d32;">پرداخت شده</div>'
+    +   '<div style="font-size:13px;font-weight:700;color:#2e7d32;">'+fmt(paid)+' ریال</div>'
+    + '</div>'
+    + '<div style="background:rgba(0,0,0,0.04);border-radius:6px;padding:6px 8px;text-align:center;">'
+    +   '<div style="font-size:10px;color:'+remColor+';">مانده</div>'
+    +   '<div style="font-size:13px;font-weight:700;color:'+remColor+';">'+fmt(Math.abs(remaining))+' ریال</div>'
+    + '</div>'
+    + '</div>';
+
+  document.getElementById('qp-amount').value = '';
+  document.getElementById('qp-tracking').value = '';
+  document.getElementById('qp-note').value = '';
+  document.getElementById('qp-receipt-label').textContent = '';
+  document.getElementById('qp-receipt').value = '';
+  document.getElementById('qp-date').value = todayJalali();
+  document.getElementById('qp-modal').classList.add('open');
+  bindAmountInput('qp-amount');
+  setTimeout(function(){ document.getElementById('qp-amount').focus(); }, 100);
+  } catch(err) { alert('خطا در باز کردن فرم: '+err.message); console.error(err); }
+}
+
+function closeQpModal(event) {
+  if (!event || event.target === document.getElementById('qp-modal')) {
+    document.getElementById('qp-modal').classList.remove('open');
+  }
+}
+
+function handleQpReceipt(input) {
+  var file = input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    compressImage(e.target.result, 800, 0.6, function(compressed) {
+      qpData.receiptData = compressed;
+      var kb = Math.round(compressed.length * 0.75 / 1024);
+      document.getElementById('qp-receipt-label').textContent = '✔ ' + file.name + ' (' + kb + ' KB)';
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitQpModal() {
+  try {
+    var amount = getRawValue('qp-amount');
+    if (!amount) return alert('مبلغ را وارد کنید');
+    var jalali = document.getElementById('qp-date').value;
+    var date = jalali ? jalaliToGreg(jalali) : new Date().toISOString().split('T')[0];
+    if (!date) date = new Date().toISOString().split('T')[0];
+    var tracking = document.getElementById('qp-tracking').value.trim();
+    var note = document.getElementById('qp-note').value.trim();
+    var a = accounts.find(function(x){ return x.id === qpData.accountId; });
+    if (!a) return alert('خطا: حساب پیدا نشد. لطفاً دوباره امتحان کنید.');
+    if (!qpData.payerId) return alert('خطا: پرداخت‌کننده مشخص نیست.');
+    var fullNote = [tracking ? 'پیگیری: '+tracking : '', note].filter(Boolean).join(' — ');
+    transactions.push({
+      id: Date.now(),
+      payer: qpData.payerId,
+      receiver: a.customerId,
+      accountId: qpData.accountId,
+      amount: amount,
+      date: date,
+      note: fullNote,
+      receipt: qpData.receiptData,
+      status: 'تایید شده'
+    });
+    save();
+    updateAlarm();
+    checkOverpaymentAfterTx(qpData.payerId, qpData.accountId);
+    closeQpModal();
+    renderTreeChart();
+  } catch(err) {
+    alert('خطا: ' + err.message);
+    console.error(err);
+  }
+}
+
+
+
+/* ─── TOAST NOTIFICATION ─── */
+function showToast(msg, duration) {
+  duration = duration || 4000;
+  var existing = document.getElementById('toast-msg');
+  if (existing) existing.remove();
+  var toast = document.createElement('div');
+  toast.id = 'toast-msg';
+  toast.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:white;padding:10px 18px;border-radius:10px;font-size:13px;font-family:Vazirmatn,Tahoma,sans-serif;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.3);max-width:90%;text-align:center;direction:rtl;';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(function(){ if (toast.parentNode) toast.remove(); }, duration);
+}
+
+/* ─── OVERPAYMENT DETECTION & REPORT ─── */
+function checkOverpaymentAfterTx(payerId, accountId) {
+  if (!payerId || !accountId) return;
+  var assigned = getAssignedForPayer(payerId, accountId);
+  if (assigned <= 0) return; // no assignment = no reference to compare
+  var paid = getPaidForPayer(payerId, accountId);
+  if (paid <= assigned) return; // no overpayment
+
+  var excess = paid - assigned;
+  var payer = customers.find(function(x){ return x.id === payerId; });
+  var a = accounts.find(function(x){ return x.id === accountId; });
+  var owner = a ? customers.find(function(x){ return x.id === a.customerId; }) : null;
+
+  // Check if already recorded
+  var existing = overpayments.find(function(o){
+    return o.payerId === payerId && o.accountId === accountId && o.status === 'در انتظار بررسی';
+  });
+  if (existing) {
+    existing.amount = excess;
+    existing.updatedDate = new Date().toISOString().split('T')[0];
+  } else {
+    overpayments.push({
+      id: Date.now(),
+      payerId: payerId,
+      accountId: accountId,
+      amount: excess,
+      date: new Date().toISOString().split('T')[0],
+      status: 'در انتظار بررسی',
+      note: ''
+    });
+  }
+  save();
+
+  // فقط badge و یه toast ساده — بدون confirm
+  updateOverpayBadge();
+
+  var payerName = payer ? payer.name : '—';
+  // نشون بده یه اعلان کوچیک (toast) بدون پرسیدن
+  showToast('💙 اضافه‌واریزی ' + fmt(excess) + ' ریال برای ' + payerName + ' ثبت شد — از تب اضافه‌واریزی تایید کنید');
+}
+
+function updateOverpayBadge() {
+  var pending = overpayments.filter(function(o){ return o.status === 'در انتظار بررسی'; }).length;
+  var btn = document.getElementById('tab-btn-overpay');
+  if (!btn) return;
+  if (pending > 0) {
+    btn.innerHTML = '💙 اضافه‌واریزی‌ها <span style="background:#c62828;color:white;border-radius:20px;padding:1px 7px;font-size:11px;margin-right:4px;">'+pending+'</span>';
+  } else {
+    btn.innerHTML = '💙 اضافه‌واریزی‌ها';
+  }
+}
+
+function renderOverpayReport() {
+  updateOverpayBadge();
+  var body = document.getElementById('overpay-body');
+
+  if (!overpayments.length) {
+    body.innerHTML = '<div class="card" style="text-align:center;padding:2rem;color:#aaa;"><div style="font-size:40px;margin-bottom:8px;">✅</div>هیچ اضافه‌واریزی ثبت نشده</div>';
+    return;
+  }
+
+  var sorted = overpayments.slice().sort(function(a,b){ return b.id - a.id; });
+  var html = sorted.map(function(o) {
+    var payer = customers.find(function(x){ return x.id === o.payerId; });
+    var a = accounts.find(function(x){ return x.id === o.accountId; });
+    var owner = a ? customers.find(function(x){ return x.id === a.customerId; }) : null;
+    var ownerName = (a && a.ownerName) ? a.ownerName : (owner ? owner.name : '—');
+    var statusColor = o.status === 'در انتظار بررسی' ? '#1565c0' : o.status === 'تایید و افزوده شد' ? '#2e7d32' : '#888';
+    var statusBg = o.status === 'در انتظار بررسی' ? '#e3f2fd' : o.status === 'تایید و افزوده شد' ? '#e8f5e9' : '#f5f5f5';
+    var isPending = o.status === 'در انتظار بررسی';
+
+    return '<div class="card" style="border-right:4px solid '+statusColor+';margin-bottom:12px;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px;">'
+      +   '<div>'
+      +     '<div style="font-size:14px;font-weight:700;color:#1a1a1a;margin-bottom:3px;">👤 '+(payer ? payer.name : '—')+'</div>'
+      +     '<div style="font-size:12px;color:#888;">حساب: '+ownerName+' — '+(a ? (a.bank||'')+'  ···'+(a.number||'').slice(-6) : '—')+'</div>'
+      +     (function(){
+      // Calculate days elapsed
+      var now = new Date();
+      var parts = (o.date||'').split('-');
+      var reg = parts.length===3 ? new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2])) : now;
+      var days = Math.floor((now - reg) / (1000*60*60*24));
+      var alarmColor = days >= 7 ? '#c62828' : days >= 3 ? '#e65100' : days >= 1 ? '#f57f17' : '#888';
+      var alarmIcon = days >= 7 ? '🔴' : days >= 3 ? '🟠' : days >= 1 ? '🟡' : '🟢';
+      var alarmText = days === 0 ? 'امروز ثبت شده' : days === 1 ? '۱ روز پیش' : days + ' روز پیش';
+      var alarmBadge = o.status === 'در انتظار بررسی'
+        ? '<span style="background:'+alarmColor+';color:white;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-right:6px;">'+alarmIcon+' '+alarmText+'</span>'
+        : '';
+      return '<div style="font-size:11px;color:#aaa;margin-top:4px;display:flex;align-items:center;gap:4px;">تاریخ: '+gregToJalali(o.date)+'&nbsp;'+alarmBadge+'</div>';
+    })()
+      +   '</div>'
+      +   '<div style="text-align:center;">'
+      +     '<div style="font-size:20px;font-weight:700;color:'+statusColor+';">'+fmt(o.amount)+' ریال</div>'
+      +     '<span style="background:'+statusBg+';color:'+statusColor+';border:1px solid '+statusColor+';padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;">'+o.status+'</span>'
+      +   '</div>'
+      + '</div>'
+      + (o.note ? '<div style="font-size:12px;color:#666;margin-bottom:8px;">📝 '+o.note+'</div>' : '')
+      + (isPending
+        ? '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+          + '<button class="btn btn-success btn-sm" onclick="approveOverpayment('+o.id+')" style="background:#2e7d32;color:white;border:none;">✔ تایید — افزودن به حساب مشتری</button>'
+          + '<button class="btn btn-outline btn-sm" onclick="dismissOverpayment('+o.id+')" style="font-size:12px;">رد کردن</button>'
+          + '<button class="btn btn-danger btn-sm" onclick="deleteOverpayment('+o.id+')">🗑 حذف</button>'
+          + '</div>'
+        : '<div style="font-size:12px;color:#888;">'+( o.status === 'تایید و افزوده شد' ? '✅ به مانده قبلی مشتری اضافه شد' : '❌ رد شد')+'</div>'
+      )
+      + '</div>';
+  }).join('');
+
+  body.innerHTML = html;
+}
+
+function approveOverpayment(id) {
+  var o = overpayments.find(function(x){ return x.id === id; });
+  if (!o) return;
+  // Add to customer opening balance
+  var payer = customers.find(function(x){ return x.id === o.payerId; });
+  if (!payer) return;
+  var currentOpening = Number(payer.openingBalance) || 0;
+  var currentDir = payer.openingDir || 'creditor';
+  // Convert to signed value
+  var signedBal = currentDir === 'creditor' ? currentOpening : -currentOpening;
+  // Add overpayment as credit (the customer paid us more, so we owe them)
+  signedBal += o.amount;
+  payer.openingBalance = Math.abs(signedBal);
+  payer.openingDir = signedBal >= 0 ? 'creditor' : 'debtor';
+  o.status = 'تایید و افزوده شد';
+  save();
+  renderOverpayReport();
+  renderCustomers();
+  alert('✔ ' + fmt(o.amount) + ' ریال به مانده اعتباری ' + (payer ? payer.name : '') + ' اضافه شد');
+}
+
+function dismissOverpayment(id) {
+  var o = overpayments.find(function(x){ return x.id === id; });
+  if (!o) return;
+  if (!confirm('این اضافه‌واریزی رد شود؟')) return;
+  o.status = 'رد شد';
+  save();
+  renderOverpayReport();
+}
+
+function deleteOverpayment(id) {
+  if (!confirm('این رکورد حذف شود؟')) return;
+  overpayments = overpayments.filter(function(x){ return x.id !== id; });
+  save();
+  renderOverpayReport();
+  updateOverpayBadge();
+}
+
+/* ─── FOLLOWUP: track payments per payer ─── */
+function initFollowup() {
+  // Only show payers who have been assigned accounts via transactions
+  const payerIds = [...new Set(assignments.map(a => a.payerId))];
+  const sel = document.getElementById('fu-payer');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">انتخاب مشتری...</option>' +
+    payerIds.map(pid => {
+      const c = customers.find(x => x.id === pid);
+      return c ? `<option value="${pid}">${c.name}</option>` : '';
+    }).join('');
+  if (cur) sel.value = cur;
+  renderFollowup();
+  updateAlarm();
+}
+
+function renderFollowup() {
+  const pid = Number(document.getElementById('fu-payer').value);
+  const body = document.getElementById('fu-body');
+  if (!pid) { body.innerHTML = ''; return; }
+
+  const payer = customers.find(x => x.id === pid);
+  // All accounts assigned to this payer via assignments table
+  const accIds = [...new Set(assignments.filter(a => a.payerId === pid).map(a => a.accountId))];
+
+  if (!accIds.length) {
+    body.innerHTML = '<div class="card" style="text-align:center;color:#aaa;padding:2rem;">هیچ شماره حسابی به این مشتری تخصیص نیافته</div>';
+    return;
+  }
+
+  const cards = accIds.map(aid => {
+    const a = accounts.find(x => x.id === aid);
+    if (!a) return '';
+    const owner = customers.find(x => x.id === a.customerId);
+    const myTxs = transactions.filter(t => t.payer === pid && t.accountId === aid);
+    const assigned = getAssignedForPayer(pid, aid);
+    const paid = getPaidForPayer(pid, aid);
+    const pending = myTxs.filter(t => t.status === 'در انتظار').reduce((s,t) => s + Number(t.amount), 0);
+    const noReceipt = myTxs.filter(t => !t.receipt).length;
+    const remaining = assigned - paid;
+    const pct = assigned > 0 ? Math.min(100, Math.round(paid / assigned * 100)) : 0;
+    const overpaid = paid > assigned;
+
+    let cardClass = 'fu-acc-card ';
+    let statusLabel = '';
+    let fillColor = '';
+    if (overpaid) {
+      cardClass += 'overpaid'; statusLabel = '💙 اضافه‌واریزی'; fillColor = '#1565c0';
+    } else if (pct === 100) {
+      cardClass += 'complete'; statusLabel = '✅ تکمیل'; fillColor = '#2e7d32';
+    } else if (pct === 0) {
+      cardClass += 'empty'; statusLabel = '🔴 واریز نشده'; fillColor = '#c62828';
+    } else {
+      cardClass += 'partial'; statusLabel = `🟡 ${pct}% پرداخت شده`; fillColor = '#f57f17';
+    }
+
+    const txRows = myTxs.sort((a,b) => (a.date||'').localeCompare(b.date||'')).map(t => {
+      const isOver = t.status === 'تایید شده' && paid > assigned;
+      const overBadge = isOver ? '<span class="overpaid-badge">اضافه‌واریزی</span>' : '';
+      const receiptIcon = t.receipt ? `<img src="${t.receipt}" style="width:28px;height:28px;border-radius:4px;object-fit:cover;cursor:pointer;border:1px solid #ddd;vertical-align:middle;" onclick="openModal(${t.id})">` : '<span style="color:#ccc;font-size:16px;">📷</span>';
+      const statusCl = {'تایید شده':'badge-confirmed','در انتظار':'badge-pending','رد شده':'badge-rejected'}[t.status]||'';
+      return `<div class="fu-tx-row">
+        <span style="color:#888;">${gregToJalali(t.date)}</span>
+        <span style="font-weight:600;">${fmt(t.amount)} ریال</span>
+        <span class="badge ${statusCl}">${t.status}</span>
+        ${overBadge}
+        <span>${receiptIcon}</span>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-sm btn-outline" onclick="editTx(${t.id})" style="font-size:11px;padding:3px 8px;">✏️</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteTx(${t.id});renderFollowup();" style="font-size:11px;padding:3px 8px;">🗑</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    const overText = overpaid ? `<div style="margin-top:8px;padding:6px 10px;background:#e3f2fd;border-radius:6px;font-size:12px;color:#1565c0;"><strong>اضافه‌واریزی:</strong> ${fmt(paid - assigned)} ریال — می‌توانید به حساب اضافه کنید یا ویرایش کنید</div>` : '';
+
+    return `<div class="${cardClass}">
+      <div class="fu-acc-header">
+        <div>
+          <div class="fu-acc-title">🏦 ${owner ? owner.name : '—'}${a.ownerName && a.ownerName !== (owner ? owner.name : '') ? ' <span style="font-size:11px;font-weight:400;color:#888;">— '+a.ownerName+'</span>' : ''}</div>
+          <div class="fu-acc-number">${a.number} ${a.bank ? '· ' + a.bank : ''}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          ${noReceipt > 0 ? `<span style="background:#fff3e0;color:#e65100;border:1px solid #e65100;padding:2px 8px;border-radius:20px;font-size:10px;">⚠ ${noReceipt} فیش ثبت‌نشده</span>` : ''}
+          <span style="font-size:12px;font-weight:700;">${statusLabel}</span>
+        </div>
+      </div>
+      <div class="fu-progress-bar"><div class="fu-progress-fill" style="width:${Math.min(100,pct)}%;background:${fillColor};"></div></div>
+      <div class="fu-stats">
+        <div class="fu-stat"><div class="fu-stat-label">مبلغ تخصیص‌یافته</div><div class="fu-stat-val" style="color:#b8922a;">${fmt(assigned)} ریال</div></div>
+        <div class="fu-stat"><div class="fu-stat-label">پرداخت‌شده</div><div class="fu-stat-val" style="color:#2e7d32;">${fmt(paid)} ریال</div></div>
+        <div class="fu-stat"><div class="fu-stat-label">در انتظار</div><div class="fu-stat-val" style="color:#f57f17;">${fmt(pending)} ریال</div></div>
+        <div class="fu-stat"><div class="fu-stat-label">مانده</div><div class="fu-stat-val" style="color:${overpaid?'#1565c0':remaining>0?'#c62828':'#2e7d32'};">${fmt(Math.abs(remaining))} ریال</div></div>
+      </div>
+      ${overText}
+      <div class="fu-tx-list">${txRows || '<div style="color:#aaa;font-size:12px;text-align:center;padding:8px;">هیچ تراکنشی ثبت نشده</div>'}</div>
+    </div>`;
+  }).join('');
+
+  body.innerHTML = cards;
+}
+
+
+
+/* ─── TREE TOOLTIP ─── */
+function showTreeTooltipById(event, elId) {
+  try {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    var name = el.getAttribute('data-name') || '';
+    var total = Number(el.getAttribute('data-total')) || 0;
+    var paid = Number(el.getAttribute('data-paid')) || 0;
+    var remaining = Number(el.getAttribute('data-rem')) || 0;
+    var txListRaw = el.getAttribute('data-txlist') || '[]';
+    var txList = [];
+    try { txList = JSON.parse(txListRaw.replace(/&quot;/g,'"')); } catch(e) {}
+
+    var tip = document.getElementById('tree-tooltip');
+    var remColor = remaining <= 0 ? '#81c784' : '#ef9a9a';
+
+    var html = '<div style="font-size:13px;font-weight:700;border-bottom:1px solid rgba(255,255,255,0.2);padding-bottom:6px;margin-bottom:8px;">'+name+'</div>';
+    html += '<div style="display:flex;justify-content:space-between;gap:16px;"><span style="color:#aaa;">تخصیص:</span><span>'+fmt(total)+' ریال</span></div>';
+    html += '<div style="display:flex;justify-content:space-between;gap:16px;"><span style="color:#81c784;">پرداخت:</span><span style="color:#81c784;">'+fmt(paid)+' ریال</span></div>';
+    html += '<div style="display:flex;justify-content:space-between;gap:16px;margin-bottom:8px;"><span style="color:'+remColor+';">مانده:</span><span style="color:'+remColor+';font-weight:700;">'+fmt(Math.abs(remaining))+' ریال</span></div>';
+
+    if (txList.length) {
+      html += '<div style="border-top:1px solid rgba(255,255,255,0.15);padding-top:8px;">';
+      html += '<div style="font-size:11px;color:#aaa;margin-bottom:6px;">جزئیات واریزی‌ها:</div>';
+      txList.forEach(function(t) {
+        var icon = {'تایید شده':'✅','در انتظار':'⏳','رد شده':'❌'}[t.status] || '';
+        var noteStr = t.note ? ' <span style="color:#aaa;font-size:10px;">('+t.note+')</span>' : '';
+        html += '<div style="display:flex;justify-content:space-between;gap:12px;font-size:11px;border-bottom:1px solid rgba(255,255,255,0.08);padding:3px 0;">'
+          + '<span>'+icon+' '+t.date+'</span>'
+          + '<span>'+fmt(t.amount)+' ریال'+noteStr+'</span>'
+          + '</div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div style="color:#aaa;font-size:11px;border-top:1px solid rgba(255,255,255,0.15);padding-top:8px;">هنوز واریزی ثبت نشده</div>';
+    }
+
+    tip.innerHTML = html;
+    tip.style.display = 'block';
+    positionTreeTooltip(event, tip);
+  } catch(e) { console.error('tooltip error:', e); }
+}
+
+function positionTreeTooltip(event, tip) {
+  var x = event.clientX + 14;
+  var y = event.clientY + 14;
+  var w = tip.offsetWidth || 280;
+  var h = tip.offsetHeight || 200;
+  tip.style.left = (x + w > window.innerWidth - 10 ? x - w - 28 : x) + 'px';
+  tip.style.top = (y + h > window.innerHeight - 10 ? y - h - 28 : y) + 'px';
+}
+
+function hideTreeTooltip() {
+  var tip = document.getElementById('tree-tooltip');
+  if (tip) tip.style.display = 'none';
+}
+
+document.addEventListener('mousemove', function(e) {
+  var tip = document.getElementById('tree-tooltip');
+  if (tip && tip.style.display !== 'none') positionTreeTooltip(e, tip);
+});
+
+/* ─── EDIT ACCOUNT ─── */
+let editingAccountId = null;
+let editCardImgData = null;
+
+function openEditAccount(id) {
+  const a = accounts.find(x => x.id === id);
+  if (!a) return;
+  editingAccountId = id;
+  editCardImgData = a.cardImg || null;
+
+  // Populate customer select
+  const custOpts = customers.map(c => `<option value="${c.id}" ${c.id === a.customerId ? 'selected' : ''}>${c.name}</option>`).join('');
+  document.getElementById('ea-customer').innerHTML = custOpts;
+  document.getElementById('ea-number').value = a.number;
+  document.getElementById('ea-owner-name').value = a.ownerName || '';
+  document.getElementById('ea-bank').value = a.bank || '';
+  document.getElementById('ea-amount').value = a.amount ? Number(a.amount).toLocaleString('fa-IR') : '';
+  document.getElementById('ea-card-label').textContent = '';
+
+  // Show card preview if exists
+  const preview = document.getElementById('ea-card-preview');
+  const previewImg = document.getElementById('ea-card-img-preview');
+  if (a.cardImg) {
+    previewImg.src = a.cardImg;
+    preview.style.display = 'block';
+  } else {
+    preview.style.display = 'none';
+  }
+
+  document.getElementById('edit-acc-modal').classList.add('open');
+  bindAmountInput('ea-amount');
+}
+
+function closeEditAccount(event) {
+  if (!event || event.target === document.getElementById('edit-acc-modal')) {
+    document.getElementById('edit-acc-modal').classList.remove('open');
+    editingAccountId = null;
+    editCardImgData = null;
+  }
+}
+
+function handleEditCardImg(input) {
+  var file = input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    compressImage(e.target.result, 600, 0.5, function(compressed) {
+      editCardImgData = compressed;
+      var kb = Math.round(compressed.length * 0.75 / 1024);
+      document.getElementById('ea-card-label').textContent = '✔ ' + file.name + ' (' + kb + ' KB)';
+      document.getElementById('ea-card-img-preview').src = compressed;
+      document.getElementById('ea-card-preview').style.display = 'block';
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearEditCardImg() {
+  editCardImgData = null;
+  document.getElementById('ea-card-preview').style.display = 'none';
+  document.getElementById('ea-card-upload').value = '';
+  document.getElementById('ea-card-label').textContent = 'عکس حذف شد';
+}
+
+function saveEditAccount() {
+  if (!editingAccountId) return;
+  const number = document.getElementById('ea-number').value.trim();
+  if (!number) return alert('شماره حساب الزامی است');
+  const a = accounts.find(x => x.id === editingAccountId);
+  if (!a) return;
+  a.customerId = Number(document.getElementById('ea-customer').value);
+  a.number = number;
+  a.ownerName = document.getElementById('ea-owner-name').value.trim();
+  a.bank = document.getElementById('ea-bank').value.trim();
+  a.amount = getRawValue('ea-amount');
+  a.cardImg = editCardImgData;
+  save();
+  closeEditAccount();
+  renderAccounts();
+}
+
+function confirmDeleteAccount() {
+  if (!editingAccountId) return;
+  const a = accounts.find(x => x.id === editingAccountId);
+  const c = a ? customers.find(x => x.id === a.customerId) : null;
+  if (!confirm(`حساب ${a ? a.number : ''} متعلق به ${c ? c.name : '—'} حذف شود؟`)) return;
+  accounts = accounts.filter(x => x.id !== editingAccountId);
+  save();
+  closeEditAccount();
+  renderAccounts();
+}
+
+
+/* ─── RETURN TRANSACTION ─── */
+function returnTx(id) {
+  // Convert id to number for comparison
+  var numId = Number(id);
+  var t = transactions.find(function(x){ return Number(x.id) === numId; });
+  if (!t) { 
+    alert('تراکنش پیدا نشد (id: ' + id + ')\nتعداد تراکنش‌ها: ' + transactions.length);
+    return;
+  }
+  if (t.status === 'برگشت خورده') return alert('این تراکنش قبلاً برگشت خورده است');
+
+  var payer = customers.find(function(x){ return x.id === t.payer; });
+  var a = accounts.find(function(x){ return x.id === t.accountId; });
+  var owner = a ? customers.find(function(x){ return x.id === a.customerId; }) : null;
+  var payerName = payer ? payer.name : '—';
+  var ownerName = (a && a.ownerName) ? a.ownerName : (owner ? owner.name : '—');
+
+  var msg = '↩ برگشت واریزی' + String.fromCharCode(10) + String.fromCharCode(10)
+    + 'پرداخت‌کننده: ' + payerName + String.fromCharCode(10)
+    + 'حساب: ' + ownerName + String.fromCharCode(10)
+    + 'مبلغ: ' + fmt(t.amount) + ' ریال' + String.fromCharCode(10)
+    + 'تاریخ: ' + gregToJalali(t.date) + String.fromCharCode(10) + String.fromCharCode(10)
+    + 'این مبلغ از واریزی‌های مشتری کسر می‌شود. ادامه می‌دهید؟';
+  if (!confirm(msg)) return;
+
+  t.status = 'برگشت خورده';
+  t.returnDate = new Date().toISOString().split('T')[0];
+  save();
+  updateAlarm();
+  checkOverpaymentAfterTx(t.payer, t.accountId);
+  renderTransactions();
+  renderDashboard();
+  alert('✔ برگشت واریزی ثبت شد. مبلغ ' + fmt(t.amount) + ' ریال از حساب ' + payerName + ' کسر شد.');
+}
+
+/* ─── EDIT TRANSACTION ─── */
+function editTx(id) {
+  const t = transactions.find(x => x.id === id);
+  if (!t) return;
+  const newAmt = prompt('مبلغ جدید (ریال):', t.amount);
+  if (newAmt === null) return;
+  const parsed = Number(toEnDigit(newAmt.replace(/,|٬|،/g,'')));
+  if (!parsed || parsed <= 0) return alert('مبلغ نامعتبر');
+  t.amount = parsed;
+  save();
+  renderFollowup();
+  renderDashboard();
+}
+
+/* ─── ALARM BAR ─── */
+function updateAlarm() {
+  const bar = document.getElementById('alarm-bar');
+  const textEl = document.getElementById('alarm-text');
+  // Find transactions that have no receipt and are pending
+  // Find assignments that have no completed payment yet
+  const pendingAssignments = assignments.filter(asgn => {
+    const paid = getPaidForPayer(asgn.payerId, asgn.accountId);
+    const total = getAssignedForPayer(asgn.payerId, asgn.accountId);
+    return paid < total;
+  });
+  if (pendingAssignments.length === 0) { bar.style.display = 'none'; return; }
+  const names = [...new Set(pendingAssignments.map(asgn => {
+    const p = customers.find(x => x.id === asgn.payerId);
+    return p ? p.name : null;
+  }).filter(Boolean))];
+  bar.style.display = 'flex';
+  textEl.innerHTML = `⚠️ <strong>${names.length} مشتری</strong> هنوز واریز ناقص دارند — ${names.slice(0,4).join('، ')}${names.length>4?' و '+(names.length-4)+' نفر دیگر':''}`;
+}
+
+/* ─── TREE CHART: sort incomplete first ─── */
+
+function loadDemoData() {
+  if (customers.length > 0 || transactions.length > 0) {
+    if (!confirm('داده‌های فعلی پاک شده و داده نمونه جایگزین می‌شود. ادامه می‌دهید؟')) return;
+  }
+
+  customers = [
+    { id: 1001, name: 'حسین کریمی', phone: '09121234567', type: 'طلبکار', note: 'مشتری قدیمی', openingBalance: 12000000, openingDir: 'creditor' },
+    { id: 1002, name: 'فاطمه احمدی', phone: '09361112233', type: 'بدهکار', note: 'معرفی آقای کریمی', openingBalance: 5000000, openingDir: 'debtor' },
+    { id: 1003, name: 'رضا محمدی', phone: '09305556677', type: 'هر دو', note: '', openingBalance: 0, openingDir: 'creditor' },
+    { id: 1004, name: 'مریم نجفی', phone: '09198887766', type: 'طلبکار', note: 'تهران — ونک', openingBalance: 8500000, openingDir: 'creditor' },
+    { id: 1005, name: 'علی صادقی', phone: '09127778899', type: 'بدهکار', note: '', openingBalance: 3200000, openingDir: 'debtor' },
+  ];
+
+  accounts = [
+    { id: 2001, customerId: 1001, number: 'IR120570028780010872639001', bank: 'پاسارگاد', cardImg: null },
+    { id: 2002, customerId: 1001, number: '6037997412385600', bank: 'ملی', cardImg: null },
+    { id: 2003, customerId: 1004, number: 'IR550120010000001278956301', bank: 'ملت', cardImg: null },
+    { id: 2004, customerId: 1003, number: '5022291987654321', bank: 'اقتصاد نوین', cardImg: null },
+  ];
+
+  // assignments = what each payer owes to each account
+  assignments = [
+    { id: 4001, payerId: 1002, accountId: 2001, amount: 20000000, date: '2024-09-01', note: 'بابت طلای آبشده ۵۰ گرم' },
+    { id: 4002, payerId: 1005, accountId: 2002, amount: 12500000, date: '2024-09-05', note: '' },
+    { id: 4003, payerId: 1002, accountId: 2003, amount: 22000000, date: '2024-09-08', note: 'تسویه بدهی قبلی' },
+    { id: 4004, payerId: 1003, accountId: 2001, amount: 9500000, date: '2024-09-12', note: '۲۰ گرم طلا' },
+    { id: 4005, payerId: 1005, accountId: 2003, amount: 11000000, date: '2024-09-15', note: '' },
+    { id: 4006, payerId: 1002, accountId: 2004, amount: 9000000, date: '2024-09-18', note: '' },
+    { id: 4007, payerId: 1005, accountId: 2004, amount: 13500000, date: '2024-10-07', note: '۴۵ گرم طلا نقره‌ای' },
+  ];
+  // transactions = actual payments made
+  transactions = [
+    { id: 3001, payer: 1002, receiver: 1001, accountId: 2001, amount: 15000000, date: '2024-09-01', note: 'پیگیری: 111222333', receipt: null, status: 'تایید شده' },
+    { id: 3002, payer: 1005, receiver: 1001, accountId: 2002, amount: 8000000, date: '2024-09-05', note: '', receipt: null, status: 'تایید شده' },
+    { id: 3003, payer: 1002, receiver: 1004, accountId: 2003, amount: 17000000, date: '2024-09-10', note: 'پیگیری: 444555666', receipt: null, status: 'تایید شده' },
+    { id: 3004, payer: 1003, receiver: 1001, accountId: 2001, amount: 6500000, date: '2024-09-14', note: '', receipt: null, status: 'تایید شده' },
+    { id: 3005, payer: 1005, receiver: 1001, accountId: 2002, amount: 4500000, date: '2024-09-22', note: '', receipt: null, status: 'تایید شده' },
+    { id: 3006, payer: 1005, receiver: 1004, accountId: 2003, amount: 7000000, date: '2024-09-25', note: '', receipt: null, status: 'در انتظار' },
+  ];
+
+  overpayments = [];
+  save();
+  document.getElementById('demo-banner').remove();
+  populateSelects();
+  renderDashboard();
+  updateOverpayBadge();
+  alert('✔ داده‌های نمونه با موفقیت بارگذاری شد!');
+}
+
+function renderDashboard() {
+  const totalCustomers = customers.length;
+  const pending = transactions.filter(t => t.status === 'در انتظار').length;
+  const confirmed = transactions.filter(t => t.status === 'تایید شده').length;
+  const totalAmount = transactions.filter(t => t.status === 'تایید شده').reduce((s,t) => s+t.amount, 0);
+  document.getElementById('metrics-area').innerHTML = `
+    <div class="metric"><div class="metric-label">تعداد مشتریان</div><div class="metric-value gold">${totalCustomers}</div></div>
+    <div class="metric"><div class="metric-label">کل تراکنش‌ها</div><div class="metric-value">${transactions.length}</div></div>
+    <div class="metric"><div class="metric-label">در انتظار تایید</div><div class="metric-value orange">${pending}</div></div>
+    <div class="metric"><div class="metric-label">مبلغ تایید شده</div><div class="metric-value green">${fmt(totalAmount)} ریال</div></div>
+  `;
+  const recent = [...transactions].sort((a,b)=>b.id-a.id).slice(0,8);
+  const tbody = document.getElementById('recent-tbody');
+  if (!recent.length) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="empty-icon">📋</div>هنوز تراکنشی ثبت نشده</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = recent.map(t => {
+    const p = customers.find(x => x.id === t.payer);
+    const r = customers.find(x => x.id === t.receiver);
+    const sc = {'در انتظار':'badge-pending','تایید شده':'badge-confirmed','رد شده':'badge-rejected'}[t.status]||'';
+    return `<tr>
+      <td>${p?.name||'—'}</td><td>${r?.name||'—'}</td>
+      <td style="color:#b8922a; font-weight:600">${fmt(t.amount)}</td>
+      <td><span class="badge ${sc}">${t.status}</span></td>
+      <td>${gregToJalali(t.date)}</td>
+    </tr>`;
+  }).join('');
+}
+
+
+
+function closeTimelineModal(event) {
+  if (!event || event.target === document.getElementById('timeline-modal')) {
+    document.getElementById('timeline-modal').classList.remove('open');
+  }
+}
+
+function openTimeline(customerId) {
+  const c = customers.find(x => x.id === customerId);
+  if (!c) return;
+
+  document.getElementById('tl-customer-name').textContent = '📋 تایم لاین: ' + c.name;
+  document.getElementById('tl-customer-meta').textContent = (c.phone ? '📱 ' + c.phone + '   ' : '') + (c.note ? '📝 ' + c.note : '');
+
+  const myTxs = transactions
+    .filter(t => t.payer === customerId || t.receiver === customerId)
+    .sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.id - b.id);
+
+  const totalOut = myTxs.filter(t => t.payer === customerId && t.status === 'تایید شده').reduce((s,t)=>s+Number(t.amount),0);
+  const totalIn = myTxs.filter(t => t.receiver === customerId && t.status === 'تایید شده').reduce((s,t)=>s+Number(t.amount),0);
+  const pending = myTxs.filter(t => t.status === 'در انتظار').length;
+
+  const totalBalance = getTotalBalance(customerId);
+  const totalBalStr = totalBalance >= 0 ? `${fmt(totalBalance)} بستانکار` : `${fmt(Math.abs(totalBalance))} بدهکار`;
+  const totalBalColor = totalBalance >= 0 ? '#2e7d32' : '#c62828';
+  document.getElementById('tl-summary').innerHTML = `
+    <div class="summary-box"><div class="lbl">کل دریافتی</div><div class="val" style="color:#2e7d32">${fmt(totalIn)} ریال</div></div>
+    <div class="summary-box"><div class="lbl">کل پرداختی</div><div class="val" style="color:#c62828">${fmt(totalOut)} ریال</div></div>
+    <div class="summary-box"><div class="lbl">مانده کل (با مانده قبلی)</div><div class="val" style="color:${totalBalColor}">${totalBalStr}</div></div>
+  `;
+
+  const openingBal = Number(c.openingBalance) || 0;
+  const openingItem = openingBal > 0 ? `
+    <div class="tl-item">
+      <div class="tl-dot" style="background:#fff8e1;box-shadow:0 0 0 2px #b8922a;">🏁</div>
+      <div class="tl-card" style="border-color:#e8d8a0;background:#fdf9f2;">
+        <div class="tl-card-header">
+          <div>
+            <div class="tl-title">📂 مانده اولیه (قبل از شروع)</div>
+            <div class="tl-amount ${c.openingDir==='creditor'?'in':'out'}">${c.openingDir==='creditor'?'+':'-'} ${fmt(openingBal)} ریال</div>
+          </div>
+          <div style="text-align:left;">
+            <span class="badge" style="background:#fff3e0;color:#e65100;font-size:10px;">مانده قبلی</span>
+          </div>
+        </div>
+        <div class="tl-meta"><span>${c.openingDir==='creditor'?'بستانکار (از ما طلب داشته)':'بدهکار (به ما بدهکار بوده)'}</span></div>
+      </div>
+    </div>` : '';
+
+  if (!myTxs.length) {
+    document.getElementById('tl-body').innerHTML = openingBal > 0
+      ? `<div class="tl-line">${openingItem}</div>`
+      : '<div class="tl-empty">🕐 هنوز هیچ تراکنشی برای این مشتری ثبت نشده</div>';
+    document.getElementById('timeline-modal').classList.add('open');
+    return;
+  }
+
+  const items = myTxs.map(t => {
+    const isSender = t.payer === customerId;
+    const other = customers.find(x => x.id === (isSender ? t.receiver : t.payer));
+    const acc = accounts.find(x => x.id === t.accountId);
+    const dotClass = t.status === 'تایید شده' ? (isSender ? 'sent' : 'received') : t.status === 'رد شده' ? 'rejected' : 'pending';
+    const icon = t.status === 'تایید شده' ? (isSender ? '↑' : '↓') : t.status === 'رد شده' ? '✕' : '⏳';
+    const amountClass = isSender ? 'out' : 'in';
+    const amountSign = isSender ? '−' : '+';
+    const dirLabel = isSender ? ('به: ' + (other?.name||'—')) : ('از: ' + (other?.name||'—'));
+    const statusBadge = {'تایید شده':'badge-confirmed','در انتظار':'badge-pending','رد شده':'badge-rejected'}[t.status]||'';
+    const receiptHtml = t.receipt
+      ? `<img src="${t.receipt}" class="tl-receipt-thumb" onclick="openModal(${t.id})" title="مشاهده رسید">`
+      : '';
+    const accHtml = acc ? `<span>🏦 ${acc.bank||''} ${acc.number.slice(-6)}</span>` : '';
+    const noteHtml = t.note ? `<span>📝 ${t.note}</span>` : '';
+
+    return `
+      <div class="tl-item">
+        <div class="tl-dot ${dotClass}">${icon}</div>
+        <div class="tl-card">
+          <div class="tl-card-header">
+            <div>
+              <div class="tl-title">${dirLabel}</div>
+              <div class="tl-amount ${amountClass}">${amountSign} ${fmt(t.amount)} ریال</div>
+            </div>
+            <div style="text-align:left; display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+              <span class="badge ${statusBadge}" style="font-size:10px;">${t.status}</span>
+              <span class="tl-date">${gregToJalali(t.date)}</span>
+            </div>
+          </div>
+          <div class="tl-meta">
+            ${accHtml}${noteHtml}
+            ${receiptHtml ? '<span>' + receiptHtml + ' رسید</span>' : ''}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('tl-body').innerHTML = `<div class="tl-line">${openingItem}${items}</div>`;
+  document.getElementById('timeline-modal').classList.add('open');
+}
+
+
+let currentOpeningCustomerId = null;
+
+function openOpeningModal(customerId) {
+  currentOpeningCustomerId = customerId;
+  const c = customers.find(x => x.id === customerId);
+  if (!c) return;
+  document.getElementById('opening-customer-name').textContent = '👤 ' + c.name + (c.phone ? '  ·  ' + c.phone : '');
+  document.getElementById('opening-amount').value = c.openingBalance ? Number(c.openingBalance).toLocaleString('fa-IR') : '';
+  const dir = c.openingDir || 'creditor';
+  document.querySelector(`input[name="opening-dir"][value="${dir}"]`).checked = true;
+  highlightDir();
+  document.getElementById('opening-modal').classList.add('open');
+  bindAmountInput('opening-amount');
+}
+
+function closeOpeningModal(event) {
+  if (!event || event.target === document.getElementById('opening-modal')) {
+    document.getElementById('opening-modal').classList.remove('open');
+    currentOpeningCustomerId = null;
+  }
+}
+
+function highlightDir() {
+  const val = document.querySelector('input[name="opening-dir"]:checked')?.value;
+  document.getElementById('lbl-creditor').style.borderColor = val === 'creditor' ? '#2e7d32' : '#e8e0d0';
+  document.getElementById('lbl-creditor').style.background = val === 'creditor' ? '#e8f5e9' : 'white';
+  document.getElementById('lbl-debtor').style.borderColor = val === 'debtor' ? '#c62828' : '#e8e0d0';
+  document.getElementById('lbl-debtor').style.background = val === 'debtor' ? '#ffebee' : 'white';
+}
+
+function saveOpeningBalance() {
+  const c = customers.find(x => x.id === currentOpeningCustomerId);
+  if (!c) return;
+  const amount = getRawValue('opening-amount');
+  const dir = document.querySelector('input[name="opening-dir"]:checked')?.value || 'creditor';
+  c.openingBalance = amount;
+  c.openingDir = dir;
+  save();
+  closeOpeningModal();
+  renderCustomers();
+}
+
+function clearOpeningBalance() {
+  const c = customers.find(x => x.id === currentOpeningCustomerId);
+  if (!c) return;
+  if (!confirm('مانده قبلی این مشتری پاک شود؟')) return;
+  c.openingBalance = 0;
+  c.openingDir = 'creditor';
+  save();
+  closeOpeningModal();
+  renderCustomers();
+}
+
+function renderCharts() {
+  renderTreeChart();
+}
+
+function renderTreeChart() {
+  var filterEl = document.getElementById('tree-account-filter');
+  if (!filterEl) return;
+
+  var currentVal = filterEl.value;
+  filterEl.innerHTML = '<option value="">همه حساب‌ها</option>' + accounts.map(function(a) {
+    var c = customers.find(function(x){ return x.id === a.customerId; });
+    return '<option value="'+a.id+'">'+(c ? c.name : '—')+' — '+(a.bank||'')+' '+a.number.slice(-6)+'</option>';
+  }).join('');
+  if (currentVal) filterEl.value = currentVal;
+
+  var filterAid = Number(filterEl.value) || null;
+  var searchEl = document.getElementById('tree-search');
+  var searchQ = searchEl ? searchEl.value.trim().toLowerCase() : '';
+  var statusFilter = (document.getElementById('tree-status-filter') || {}).value || '';
+
+  var filteredAccounts = accounts.filter(function(a) {
+    if (filterAid && a.id !== filterAid) return false;
+    if (searchQ) {
+      var c = customers.find(function(x){ return x.id === a.customerId; });
+      var haystack = ((c ? c.name : '') + ' ' + (a.ownerName||'') + ' ' + (a.bank||'') + ' ' + a.number).toLowerCase();
+      if (!haystack.includes(searchQ)) return false;
+    }
+    if (statusFilter) {
+      var paid = getTotalPaidToAccount(a.id);
+      var total = a.amount && Number(a.amount) > 0 ? Number(a.amount) : getAccountSplitTotal(a.id);
+      if (statusFilter === 'complete' && paid < total) return false;
+      if (statusFilter === 'incomplete' && paid >= total) return false;
+      if (statusFilter === 'over' && paid <= total) return false;
+    }
+    return true;
+  });
+
+  // Sort: newest registration first (by id desc), complete accounts go to bottom
+  filteredAccounts.sort(function(a, b) {
+    var paidA = getTotalPaidToAccount(a.id);
+    var totA = a.amount && Number(a.amount) > 0 ? Number(a.amount) : getAccountSplitTotal(a.id);
+    var paidB = getTotalPaidToAccount(b.id);
+    var totB = b.amount && Number(b.amount) > 0 ? Number(b.amount) : getAccountSplitTotal(b.id);
+    var completeA = paidA >= totA && totA > 0;
+    var completeB = paidB >= totB && totB > 0;
+    if (completeA !== completeB) return completeA ? 1 : -1;
+    return b.id - a.id; // newest first
+  });
+
+  var container = document.getElementById('tree-chart-container');
+  if (!filteredAccounts.length) {
+    container.innerHTML = '<p style="text-align:center;color:#aaa;padding:2rem;">حسابی برای نمایش وجود ندارد</p>';
+    return;
+  }
+
+  var dPalette = [
+    {bg:'#e3f2fd',border:'#1565c0',text:'#1565c0'},
+    {bg:'#e8f5e9',border:'#2e7d32',text:'#2e7d32'},
+    {bg:'#fff8e1',border:'#e65100',text:'#e65100'},
+    {bg:'#fce4ec',border:'#ad1457',text:'#ad1457'},
+    {bg:'#ede7f6',border:'#4527a0',text:'#4527a0'},
+    {bg:'#e0f7fa',border:'#00695c',text:'#00695c'},
+  ];
+
+  var rows = filteredAccounts.map(function(a, idx) {
+    var c = customers.find(function(x){ return x.id === a.customerId; });
+    var asgns = assignments.filter(function(x){ return x.accountId === a.id; });
+    var totalBal = getAccountTotalBalance(a.customerId);
+    var splitSoFar = asgns.reduce(function(s,x){ return s+Number(x.amount); }, 0);
+    var accTotal = (a.amount && Number(a.amount) > 0) ? Number(a.amount) : splitSoFar;
+    var accPaid = getTotalPaidToAccount(a.id);
+    var accRemaining = accTotal - accPaid;
+    var accPct = accTotal > 0 ? Math.min(100, Math.round(accPaid/accTotal*100)) : 0;
+    var accRemColor = accRemaining <= 0 ? '#2e7d32' : '#c62828';
+
+    // Build debtors
+    var debtorsMap = {};
+    asgns.forEach(function(x) {
+      var p = customers.find(function(c){ return c.id === x.payerId; });
+      if (!p) return;
+      if (!debtorsMap[p.id]) debtorsMap[p.id] = {id:p.id, name:p.name, total:0, paid:0, txList:[]};
+      debtorsMap[p.id].total += Number(x.amount);
+    });
+    transactions.filter(function(t){ return t.accountId === a.id; }).forEach(function(t) {
+      if (!debtorsMap[t.payer]) {
+        var p2 = customers.find(function(c){ return c.id === t.payer; });
+        if (!p2) return;
+        debtorsMap[t.payer] = {id:p2.id, name:p2.name, total:0, paid:0, txList:[]};
+      }
+      if (t.status === 'تایید شده') debtorsMap[t.payer].paid += Number(t.amount);
+      debtorsMap[t.payer].txList.push(t);
+    });
+    var debtors = Object.values(debtorsMap);
+
+    var isComplete = accPct >= 100;
+    var headerBorder = isComplete ? '#2e7d32' : accPct === 0 ? '#c62828' : '#f57f17';
+    var headerBg = isComplete ? '#e8f5e9' : accPct === 0 ? '#ffebee' : '#fffde7';
+    var pctLabel = isComplete ? '✅ تکمیل' : accPct === 0 ? '🔴 واریز نشده' : '🟡 '+accPct+'% واریز شده';
+    var cardId = 'tree-card-' + a.id;
+    var debtorsId = 'tree-debtors-' + a.id;
+
+    // Registration date (from account id = timestamp)
+    var regDate = a.id > 1000000000000 ? gregToJalali(new Date(a.id).toISOString().split('T')[0]) : '—';
+
+    // Debtors section (collapsible)
+    var debtorBoxesHtml;
+    if (debtors.length === 0) {
+      debtorBoxesHtml = '<div style="padding:12px 16px;color:#aaa;font-size:13px;font-style:italic;">هنوز تقسیم نشده</div>';
+    } else {
+      debtorBoxesHtml = debtors.map(function(d, di) {
+        var p = dPalette[di % dPalette.length];
+        var pct = d.total > 0 ? Math.min(100, Math.round(d.paid/d.total*100)) : 0;
+        var barPct = Math.min(100, pct);
+        var payerObj = customers.find(function(x){ return x.id === d.id; });
+        var payerIdForBtn = payerObj ? payerObj.id : 0;
+        var isOver = d.paid > d.total;
+        var isItemComplete = pct >= 100;
+        var cardBg = isOver ? '#e3f2fd' : isItemComplete ? '#e8f5e9' : p.bg;
+        var cardBorder = isOver ? '#1565c0' : isItemComplete ? '#2e7d32' : p.border;
+        var cardText = isOver ? '#1565c0' : isItemComplete ? '#2e7d32' : p.text;
+        var debtorRem = d.total - d.paid;
+        var debtorRemColor = debtorRem <= 0 ? '#2e7d32' : '#c62828';
+
+        var statusTag = isOver
+          ? '<span style="background:#1565c0;color:white;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;">💙 اضافه‌واریزی</span>'
+          : isItemComplete
+          ? '<span style="background:#2e7d32;color:white;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;">✅ تسویه</span>'
+          : '<span style="background:#f57f17;color:white;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;">⏳ ناقص</span>';
+
+        var remRow = isOver
+          ? '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:7px;background:#bbdefb;border-radius:6px;padding:3px 7px;"><span style="color:#1565c0;font-weight:700;">💙 اضافه:</span><span style="font-weight:700;color:#1565c0;">'+fmt(Math.abs(debtorRem))+' ریال</span></div>'
+          : '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:7px;"><span style="color:'+debtorRemColor+';">مانده:</span><span style="font-weight:700;color:'+debtorRemColor+';">'+fmt(Math.abs(debtorRem))+' ریال</span></div>';
+
+        var tooltipId = 'tt-' + a.id + '-' + d.id;
+        var txDataJson = JSON.stringify(d.txList.map(function(t){
+          return {date:gregToJalali(t.date), amount:t.amount, status:t.status, note:t.note||''};
+        }));
+
+        var btnLabel = isOver ? '⚡ ثبت واریزی جدید' : '⚡ ثبت واریزی';
+        var btnHtml = payerIdForBtn
+          ? '<button onclick="openQuickPay('+payerIdForBtn+','+a.id+')" style="width:100%;background:'+cardBorder+';color:white;border:none;border-radius:6px;padding:5px 0;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;">'+btnLabel+'</button>'
+          : '';
+
+        return '<div id="'+tooltipId+'" '
+          + 'data-name="'+d.name+'" data-total="'+d.total+'" data-paid="'+d.paid+'" data-rem="'+debtorRem+'" '
+          + 'data-txlist="'+txDataJson.replace(/"/g,'&quot;')+'" '
+          + 'onmouseenter="showTreeTooltipById(event,this.id)" onmouseleave="hideTreeTooltip()" '
+          + 'style="background:'+cardBg+';border:2px solid '+cardBorder+';border-radius:10px;padding:10px 14px;min-width:180px;max-width:220px;">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">'
+          +   '<span style="font-size:13px;font-weight:700;color:'+cardText+';">'+d.name+'</span>'+statusTag
+          + '</div>'
+          + '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;"><span style="color:#666;">تخصیص:</span><span style="font-weight:600;">'+fmt(d.total)+' ریال</span></div>'
+          + '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;"><span style="color:#2e7d32;">پرداخت:</span><span style="font-weight:600;color:#2e7d32;">'+fmt(d.paid)+' ریال</span></div>'
+          + remRow
+          + '<div style="height:6px;background:rgba(255,255,255,0.6);border-radius:3px;overflow:hidden;margin-bottom:4px;">'
+          +   '<div style="width:'+Math.min(100,barPct)+'%;height:100%;background:'+cardBorder+';border-radius:3px;"></div>'
+          + '</div>'
+          + '<div style="font-size:10px;color:'+cardBorder+';text-align:center;margin-bottom:6px;">'+pct+'% پرداخت شده</div>'
+          + btnHtml + '</div>';
+      }).join('<div style="width:0;border-right:1.5px dashed #d5c9b0;height:auto;align-self:stretch;"></div>');
+    }
+
+    // Account box (clickable to expand/collapse)
+    var accHtml = '<div id="'+cardId+'" onclick="toggleTreeDebtors('+a.id+')" class="tree-acc-box" style="cursor:pointer;background:#fdf9f2;border:2px solid #b8922a;border-radius:12px;padding:12px 16px;min-width:200px;max-width:220px;flex-shrink:0;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">'
+      +   '<div style="font-size:14px;font-weight:700;color:#b8922a;">'+(c ? c.name : '—')+'</div>'
+      +   '<span id="toggle-icon-'+a.id+'" style="font-size:16px;color:#b8922a;transition:transform 0.2s;">▶</span>'
+      + '</div>'
+      + (a.ownerName ? '<div style="font-size:11px;color:#666;margin-bottom:2px;">👤 '+a.ownerName+'</div>' : '')
+      + '<div style="font-size:11px;color:#aaa;margin-bottom:6px;font-family:monospace;direction:ltr;text-align:right;">'+(a.bank||'')+' ···'+a.number.slice(-6)+'</div>'
+      + '<div style="font-size:10px;color:#aaa;margin-bottom:6px;">🗓 '+regDate+'</div>'
+      + (accTotal > 0 ? '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;"><span style="color:#666;">مبلغ:</span><span style="font-weight:600;">'+fmt(accTotal)+' ریال</span></div>' : '')
+      + '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;"><span style="color:#2e7d32;">واریز:</span><span style="font-weight:600;color:#2e7d32;">'+fmt(accPaid)+' ریال</span></div>'
+      + '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px;"><span style="color:'+accRemColor+';">مانده:</span><span style="font-weight:700;color:'+accRemColor+';">'+fmt(Math.abs(accRemaining))+' ریال</span></div>'
+      + '<div style="height:6px;background:#e8e0d0;border-radius:3px;overflow:hidden;margin-bottom:3px;">'
+      +   '<div style="width:'+accPct+'%;height:100%;background:'+accRemColor+';border-radius:3px;"></div>'
+      + '</div>'
+      + '<div style="font-size:10px;color:'+accRemColor+';text-align:left;margin-bottom:6px;">'+accPct+'% واریز شده</div>'
+      + '<div style="font-size:10px;color:#b8922a;text-align:center;">'+debtors.length+' بدهکار — کلیک برای مشاهده</div>'
+      + '</div>';
+
+    return '<div style="background:white;border:2px solid '+headerBorder+';border-radius:16px;padding:14px;margin-bottom:12px;">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px;">'
+      +   '<div style="font-size:11px;color:#888;font-family:monospace;">'+(a.number.slice(0,12)+'...')+'</div>'
+      +   '<span style="background:'+headerBg+';color:'+headerBorder+';border:1px solid '+headerBorder+';padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;">'+pctLabel+'</span>'
+      + '</div>'
+      + '<div style="display:flex;align-items:flex-start;gap:0;">'
+      + accHtml
+      + '<div id="'+debtorsId+'" style="display:none;align-items:center;gap:8px;overflow-x:auto;padding-bottom:4px;">'
+      +   '<div style="width:32px;height:2px;background:linear-gradient(to left,#d5c9b0,#b8922a);flex-shrink:0;"></div>'
+      +   '<div style="display:flex;gap:10px;flex-wrap:nowrap;">' + debtorBoxesHtml + '</div>'
+      + '</div>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+
+  container.innerHTML = '<div style="padding:4px 0;font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;">'+rows+'</div>';
+}
+
+function toggleTreeDebtors(accountId) {
+  var debtorsDiv = document.getElementById('tree-debtors-' + accountId);
+  var icon = document.getElementById('toggle-icon-' + accountId);
+  if (!debtorsDiv) return;
+  var isOpen = debtorsDiv.style.display !== 'none';
+  debtorsDiv.style.display = isOpen ? 'none' : 'flex';
+  if (icon) icon.style.transform = isOpen ? '' : 'rotate(90deg)';
+}
+
+
+function toJalali(gy, gm, gd) {
+  const g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+  let gy2 = (gm > 2) ? (gy + 1) : gy;
+  let days = 355666 + (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
+  let jy = -1595 + (33 * Math.floor(days / 12053));
+  days %= 12053;
+  jy += 4 * Math.floor(days / 1461);
+  days %= 1461;
+  if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+  let jm = (days < 186) ? (1 + Math.floor(days / 31)) : (7 + Math.floor((days - 186) / 30));
+  let jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+  return [jy, jm, jd];
+}
+
+function fromJalali(jy, jm, jd) {
+  jy += 1595;
+  let days = -355779 + (365 * jy) + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+  let gy = 400 * Math.floor(days / 146097); days %= 146097;
+  if (days > 36524) { gy += 100 * Math.floor(--days / 36524); days %= 36524; if (days >= 365) days++; }
+  gy += 4 * Math.floor(days / 1461); days %= 1461;
+  if (days > 365) { gy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+  let gd = days + 1;
+  const sal_a = [0,31,(gy%4===0&&gy%100!==0)||(gy%400===0)?29:28,31,30,31,30,31,31,30,31,30,31];
+  let gm = 0;
+  while (gm < 13 && gd > sal_a[gm]) { gd -= sal_a[gm]; gm++; }
+  return [gy, gm, gd];
+}
+
+function gregToJalali(dateStr) {
+  if (!dateStr) return '';
+  const p = dateStr.split('-');
+  if (p.length !== 3) return dateStr;
+  const [jy, jm, jd] = toJalali(Number(p[0]), Number(p[1]), Number(p[2]));
+  return jy + '/' + String(jm).padStart(2,'0') + '/' + String(jd).padStart(2,'0');
+}
+
+function jalaliToGreg(jalaliStr) {
+  if (!jalaliStr) return '';
+  const p = jalaliStr.replace(/-/g,'/').split('/');
+  if (p.length !== 3) return '';
+  try {
+    const [gy, gm, gd] = fromJalali(Number(p[0]), Number(p[1]), Number(p[2]));
+    return gy + '-' + String(gm).padStart(2,'0') + '-' + String(gd).padStart(2,'0');
+  } catch(e) { return ''; }
+}
+
+function todayJalali() {
+  const now = new Date();
+  const [jy, jm, jd] = toJalali(now.getFullYear(), now.getMonth()+1, now.getDate());
+  return jy + '/' + String(jm).padStart(2,'0') + '/' + String(jd).padStart(2,'0');
+}
+
+// Init - migrate old data
+(function migrateData() {
+  var changed = false;
+  transactions.forEach(function(t) {
+    if (t.status === 'در انتظار') {
+      t.status = 'تایید شده';
+      changed = true;
+    }
+  });
+  if (changed) {
+    try { localStorage.setItem('gold_transactions', JSON.stringify(transactions)); } catch(e) {}
+  }
+})();
+// Scan for existing overpayments from current data
+(function scanExistingOverpayments() {
+  assignments.forEach(function(asgn) {
+    var assigned = getAssignedForPayer(asgn.payerId, asgn.accountId);
+    if (assigned <= 0) return;
+    var paid = getPaidForPayer(asgn.payerId, asgn.accountId);
+    if (paid <= assigned) return;
+    var excess = paid - assigned;
+    var already = overpayments.find(function(o) {
+      return o.payerId === asgn.payerId && o.accountId === asgn.accountId;
+    });
+    if (!already) {
+      overpayments.push({
+        id: Date.now(),
+        payerId: asgn.payerId,
+        accountId: asgn.accountId,
+        amount: excess,
+        date: new Date().toISOString().split('T')[0],
+        status: 'در انتظار بررسی',
+        note: 'شناسایی خودکار'
+      });
+    }
+  });
+  if (overpayments.length) {
+    try { localStorage.setItem('gold_overpayments', JSON.stringify(overpayments)); } catch(e) {}
+  }
+})();
+populateSelects();
+document.getElementById('t-date').value = todayJalali();
+bindAmountInput('c-opening');
+bindAmountInput('t-amount');
+bindAmountInput('opening-amount');
+document.getElementById('t-date').placeholder = 'مثال: 1403/06/15';
+renderDashboard();
+</script>
+
+
+<!-- QUICK PAY MODAL -->
+<div class="modal-overlay" id="qp-modal" onclick="closeQpModal(event)">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:480px;">
+    <div class="modal-header">
+      <span class="modal-title">⚡ ثبت سریع واریزی</span>
+      <button onclick="closeQpModal()" style="font-size:20px;background:none;border:none;cursor:pointer;color:#888;">✕</button>
+    </div>
+    <div id="qp-info" style="padding:10px 14px;background:#fdf9f2;border:1.5px solid #b8922a;border-radius:10px;margin-bottom:14px;font-size:13px;"></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>مبلغ واریز (ریال) *</label>
+        <input id="qp-amount" type="text" inputmode="numeric" placeholder="مثال: ۵۰۰٬۰۰۰٬۰۰۰" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>شماره پیگیری</label>
+        <input id="qp-tracking" type="text" placeholder="مثال: 123456789">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>تاریخ (شمسی)</label>
+        <input id="qp-date" type="text" placeholder="1403/06/15">
+      </div>
+      <div class="form-group">
+        <label>یادداشت</label>
+        <input id="qp-note" type="text" placeholder="اختیاری">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label>عکس فیش</label>
+      <div class="upload-area" onclick="document.getElementById('qp-receipt').click()">
+        📷 کلیک کنید تا فیش را آپلود کنید
+        <div id="qp-receipt-label" style="font-size:12px;margin-top:4px;color:#b8922a;"></div>
+      </div>
+      <input id="qp-receipt" type="file" accept="image/*" style="display:none" onchange="handleQpReceipt(this)">
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="submitQpModal()">✔ ثبت واریزی</button>
+  </div>
+</div>
+
+<!-- ALARM BAR -->
+<div id="alarm-bar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:500;background:#c62828;color:white;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;box-shadow:0 -2px 12px rgba(0,0,0,0.2);">
+  <div id="alarm-text" style="flex:1;"></div>
+  <button onclick="document.getElementById('alarm-bar').style.display='none'" style="background:rgba(255,255,255,0.2);border:none;color:white;border-radius:6px;padding:4px 12px;cursor:pointer;font-size:13px;">✕ بستن</button>
+  <button onclick="switchTab('followup');document.getElementById('alarm-bar').style.display='none'" style="background:white;border:none;color:#c62828;border-radius:6px;padding:4px 12px;cursor:pointer;font-size:13px;font-weight:700;">مشاهده →</button>
+</div>
+
+
+<!-- TREE TOOLTIP -->
+<div id="tree-tooltip" style="display:none;position:fixed;z-index:9999;background:#1a1a1a;color:#fff;border-radius:10px;padding:12px 16px;font-size:12px;font-family:'Vazirmatn',Tahoma,sans-serif;direction:rtl;max-width:280px;line-height:1.9;box-shadow:0 4px 20px rgba(0,0,0,0.3);pointer-events:none;"></div>
+
+</body>
+</html>
